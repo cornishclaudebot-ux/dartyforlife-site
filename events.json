@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T19:54:04.705Z",
+ "updated": "2026-11-29T20:24:10.323Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
@@ -102,7 +102,7 @@
    "series": "major",
    "sold": 248,
    "low": 9.99,
-   "high": 45,
+   "high": 25,
    "tiers": 2,
    "pricesVerified": true,
    "lat": 33.4961217,
