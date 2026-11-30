@@ -23,3 +23,10 @@
 .gear-form .field .date-ph{position:absolute;left:17px;bottom:0;height:54px;display:flex;align-items:center;pointer-events:none;
   font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted-2)}
 .gear-form input[type=date]:valid + .date-ph{display:none}
+/* 11/30 alignment fix (Aiden: tiles not parallel). Safari vertically centres a <button>'s content,
+   so a one line name sat lower than a two line name beside it. Pin each tile to the top of its row. */
+#rentals .rent-grid{align-items:start!important}
+#rentals .rent-grid .gear{align-self:start!important;display:flex!important;flex-direction:column;justify-content:flex-start;align-items:stretch;height:auto!important}
+#rentals .rent-grid .g-media{width:100%;flex:none}
+#rentals .gear-grid.rent-grid{gap:24px 16px!important}
+@media (min-width:700px){#rentals .gear-grid.rent-grid{gap:32px 24px!important}}
