@@ -954,14 +954,14 @@ const GEAR=[
    use:["Design the footprint and check every span against the F34 load tables.","Assemble segments on the ground: seat couplers, drive pins, clip them.","Raise the grid up the corner towers per your rigging plan.","Hang fixtures with rated clamps and steel safety cables, and inspect pins at every build."],
    specs:[["System","Global Truss F34, 290mm square section"],["Material","EN-AW 6082 T6 aluminum"],["Certification","TUV-approved system"],["Connections","Conical couplers, pins, R-clips"],["Rating","Published load-span tables, spans to 18m"]],
    rev:{line:"The TUV-approved industry standard for stage structures",src:"globaltruss.com"} },
- { id:"stage", name:"Stage Decks", model:"ARTFOX Easy Stage, 4x4 ft decks, 2 ft to 4 ft legs", qty:40, img:"media/gallery/gear/stage-lead.jpg", imgs:["media/gallery/gear/stage-lead.jpg","media/gallery/gear/stage-joined.jpg","media/gallery/gear/stage-folded.jpg"],
+ { id:"stage", name:"Stage Decks", model:"ARTFOX Easy Stage, 4x4 ft decks, 2 ft to 3.3 ft legs", qty:40, img:"media/gallery/gear/stage-lead.jpg", imgs:["media/gallery/gear/stage-lead.jpg","media/gallery/gear/stage-joined.jpg","media/gallery/gear/stage-folded.jpg"],
    from:"ARTFOX · aluminum frame stage decks with adjustable legs, sold from US stock.",
    tag:"Up to 640 square feet of stage. We deliver it, build it, and tear it down.",
    note:"Delivery, setup and teardown by our crew",
-   desc:"Forty 4 by 4 foot stage decks that lock together into whatever stage your event needs: one big headliner stage, a DJ riser, a runway, or an extension off a venue's existing stage. Legs run from 2 feet up to 4 feet tall, so it works as a low riser or a full concert height stage.",
+   desc:"Forty 4 by 4 foot stage decks that lock together into whatever stage your event needs: one big headliner stage, a DJ riser, a runway, or an extension off a venue's existing stage. Legs adjust from 2 feet up to 3.3 feet tall, so it works as a low riser or a raised performance stage.",
    works:"Each deck stands on its own legs and clamps to the decks around it, so the stage grows one 4 by 4 square at a time. Every deck added extends the stage in any direction you want, up to all 40 decks.",
    use:["Tell us the date, the venue, and the stage size and height you want.","We confirm the layout and how many decks it takes.","Our crew drops it off, builds it, and levels it before your doors open.","After the event our crew tears it down and hauls it out."],
-   specs:[["Decks","40 in inventory"],["Deck size","4 x 4 ft (16 sq ft each)"],["Total surface","Up to 640 sq ft"],["Heights","2 ft to 4 ft"],["Example sizes","16 x 40 ft, 20 x 32 ft, 24 x 24 ft"],["Service","Drop off, setup and teardown included by our crew"]] }
+   specs:[["Decks","40 in inventory"],["Deck size","4 x 4 ft (16 sq ft each)"],["Total surface","Up to 640 sq ft"],["Heights","2 ft to 3.3 ft, adjustable"],["Example sizes","16 x 40 ft, 20 x 32 ft, 24 x 24 ft"],["Service","Drop off, setup and teardown included by our crew"]] }
 ];
 
 // Display order (Aiden 11/30): truss, stage and DJ decks first, Foam Daddy cannons last.
