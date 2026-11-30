@@ -4,20 +4,21 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Equipment Rentals: DARTYFORLIFE · Phoenix</title>
-<meta name="description" content="Rent the gear that powers DartyForLife: foam cannons, QSC speakers and subs, Pioneer CDJ-3000 and XDJ-XZ, fog, haze, generator, and a 30x40 Global Truss system. Pickup or delivery in Phoenix." />
+<meta name="description" content="Rent the gear that powers DartyForLife: foam cannons, QSC speakers and subs, Pioneer CDJ-3000 and XDJ-XZ, fog, haze, generator, a 30x40 Global Truss system, and 40 stage decks with setup and teardown. Pickup or delivery in Phoenix." />
 <meta name="theme-color" content="#080907" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta name="robots" content="index, follow, noimageai" />
 <meta name="copyright" content="DartyForLife LLC. All rights reserved. Unauthorized copying, scraping, or replication of this site's design, content, or code is prohibited." />
 <link rel="canonical" href="https://dartyforlife.com/rentals.html" />
 <meta property="og:title" content="Equipment Rentals: DARTYFORLIFE" />
-<meta property="og:description" content="The same gear that powers Darty. Foam cannons, pro sound, DJ decks, fog and haze, power, and truss. Pickup or delivery." />
+<meta property="og:description" content="The same gear that powers Darty. Foam cannons, pro sound, DJ decks, fog and haze, power, truss, and stages. Pickup or delivery." />
 <meta property="og:image" content="https://dartyforlife.com/og.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=20261121-map" />
 <link rel="stylesheet" href="premium.css?v=20261116-tix" />
+<link rel="stylesheet" href="rentals.css?v=20261130c" />
 <script>if(navigator.globalPrivacyControl===true){window.doNotTrack="1"}</script>
   <script defer src="https://site-stats-dartyforlife.vercel.app/script.js" data-website-id="b3256c0a-fb20-445a-bf64-9430fa7dd86a" data-domains="dartyforlife.com,www.dartyforlife.com" data-do-not-track="true"></script>
 <!--SEO:LD--><!--/SEO:LD-->
@@ -32,18 +33,15 @@
 <div id="nav-mount"></div>
 
 <main>
-<section class="page-top">
-  <div class="pt-glow" aria-hidden="true"></div>
-  <span class="eyebrow">Pickup or delivery · Phoenix</span>
-  <h1 class="sec-title">Rent the <em>Gear</em></h1>
-  <p class="sec-sub">The same equipment that powers Darty, listed piece by piece. Tap any item for specs, how-to, and reviews. Solutions and fluids sold separately. Inventory shown is our total equipment count; availability is confirmed for your date.</p>
-<a class="btn btn-primary rental-jump" href="#rentForm">Request a quote</a>
+<section class="page-top rent-top">
+  <h1 class="sec-title">Gear for rent</h1>
 </section>
 
 <!-- ===================== EQUIPMENT RENTALS ===================== -->
 <section id="rentals">
   <div class="wrap">
-    <div class="gear-grid reveal" id="gearGrid"></div>
+    <div class="gear-grid rent-grid reveal" id="gearGrid"></div>
+    <div class="rent-quote"><a class="btn btn-primary" href="#rentForm">Request a quote</a></div>
     <div class="gear-grid" style="margin-top:16px">
       <form class="gear-form" method="POST" id="rentForm">
         <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
@@ -51,7 +49,7 @@
         <label class="field"><span>Name</span><input type="text" name="name" required placeholder="Your name" autocomplete="name" /></label>
         <label class="field"><span>Email</span><input type="email" name="email" required placeholder="you@email.com" autocomplete="email" /></label>
         <label class="field"><span>Phone</span><input type="tel" name="phone" required placeholder="(602) 555-0123" autocomplete="tel" /></label>
-        <label class="field"><span>Event date</span><input type="date" name="event_date" required /></label>
+        <label class="field date-field"><span>Event date</span><input type="date" name="event_date" required /><span class="date-ph" aria-hidden="true">Pick your date</span></label>
         <fieldset class="gf-set" id="gearChecks"><legend>What do you need?</legend></fieldset>
         <fieldset class="gf-set"><legend>Pickup or delivery?</legend>
           <label class="check"><input type="radio" name="fulfillment" value="Pickup" required /><span>Pickup</span></label>
@@ -84,7 +82,7 @@
       <a href="18-and-over-events-phoenix.html">18+ events in Phoenix</a>
       <a href="texts.html">Text alerts</a>
     </nav></div>
-<script src="app.js?v=20261121-map"></script>
+<script src="app.js?v=20261130-stage"></script>
 
 <!-- Persistent glass navigation. Same destinations as the original hero. -->
 <nav class="gtabs glass-dock" id="heroTabs" aria-label="Browse DartyForLife">

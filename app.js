@@ -953,20 +953,27 @@ const GEAR=[
    works:"Precision aluminum segments join with conical couplers, pins, and R-clips into rigid beams; corner towers on base plates carry the horizontal spans, all rated by published load-span tables.",
    use:["Design the footprint and check every span against the F34 load tables.","Assemble segments on the ground: seat couplers, drive pins, clip them.","Raise the grid up the corner towers per your rigging plan.","Hang fixtures with rated clamps and steel safety cables, and inspect pins at every build."],
    specs:[["System","Global Truss F34, 290mm square section"],["Material","EN-AW 6082 T6 aluminum"],["Certification","TUV-approved system"],["Connections","Conical couplers, pins, R-clips"],["Rating","Published load-span tables, spans to 18m"]],
-   rev:{line:"The TUV-approved industry standard for stage structures",src:"globaltruss.com"} }
+   rev:{line:"The TUV-approved industry standard for stage structures",src:"globaltruss.com"} },
+ { id:"stage", name:"Stage Decks", model:"40 decks, 4x4 ft each, 2 ft to 4 ft legs", qty:40,
+   tag:"Up to 640 square feet of stage. We deliver it, build it, and tear it down.",
+   note:"Delivery, setup and teardown by our crew",
+   desc:"Forty 4 by 4 foot stage decks that lock together into whatever stage your event needs: one big headliner stage, a DJ riser, a runway, or an extension off a venue's existing stage. Legs run from 2 feet up to 4 feet tall, so it works as a low riser or a full concert height stage.",
+   works:"Each deck stands on its own legs and clamps to the decks around it, so the stage grows one 4 by 4 square at a time. Every deck added extends the stage in any direction you want, up to all 40 decks.",
+   use:["Tell us the date, the venue, and the stage size and height you want.","We confirm the layout and how many decks it takes.","Our crew drops it off, builds it, and levels it before your doors open.","After the event our crew tears it down and hauls it out."],
+   specs:[["Decks","40 in inventory"],["Deck size","4 x 4 ft (16 sq ft each)"],["Total surface","Up to 640 sq ft"],["Heights","2 ft to 4 ft"],["Example sizes","16 x 40 ft, 20 x 32 ft, 24 x 24 ft"],["Service","Drop off, setup and teardown included by our crew"]] }
 ];
+
+// Display order (Aiden 11/30): truss, stage and DJ decks first, Foam Daddy cannons last.
+const GEAR_ORDER=["truss","stage","cdj","xdj","kspk","ksub","haze","fog","bubble","gen","foam1","foam2"];
+GEAR.sort((a,b)=>GEAR_ORDER.indexOf(a.id)-GEAR_ORDER.indexOf(b.id));
 
 function gearCard(g){
   const media = g.img
-    ? `<div class="g-media"><span class="g-qty">${g.qty} in inventory</span><img src="${g.img}" alt="${esc(g.model||g.name)}" /></div>`
-    : `<div class="g-media g-soon"><span class="g-qty">${g.qty} in inventory</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 5 13h5l-1 9 8-11h-5z"/></svg><span>Photo coming soon</span></div>`;
+    ? `<div class="g-media"><img src="${g.img}" alt="${esc(g.model||g.name)}" loading="lazy" /></div>`
+    : `<div class="g-media g-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2 5 13h5l-1 9 8-11h-5z"/></svg><span>Photo coming soon</span></div>`;
   return `<button class="gear gear-btn" data-gear="${g.id}" aria-label="Details and specs for ${esc(g.name)}">
     ${media}
     <h3>${esc(g.name)}</h3>
-    ${g.model?`<div class="g-model">${esc(g.model)}</div>`:""}
-    <p>${esc(g.tag)}</p>
-    ${g.note?`<span class="g-note">${esc(g.note)}</span>`:""}
-    <span class="g-more">Specs + details</span>
   </button>`;
 }
 function renderGear(){

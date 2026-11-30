@@ -1,0 +1,25 @@
+/* Rentals grid, 2026-11-30: photo tiles like the ticket page, two across on a phone.
+   Name under the photo; every spec, note and count lives in the tap sheet. */
+.rent-top{padding-bottom:8px;text-align:center}
+.rent-top .sec-title{font-family:'Anton',sans-serif!important;font-weight:400!important;text-transform:uppercase!important;letter-spacing:.01em!important;line-height:.94!important;font-size:clamp(44px,11vw,88px)!important;margin:0}
+#rentals .gear-grid.rent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 12px!important}
+@media (min-width:700px){#rentals .gear-grid.rent-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px 18px!important}}
+@media (min-width:1100px){#rentals .gear-grid.rent-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+#rentals .rent-grid .gear{padding:0!important;border:0!important;background:none!important;border-radius:0;box-shadow:none!important}
+#rentals .rent-grid .gear:hover{transform:none}
+#rentals .rent-grid .g-media{aspect-ratio:1;margin:0 0 10px;border-radius:14px;border:1px solid #2a2a2a;transition:transform .25s ease,border-color .25s ease}
+#rentals .rent-grid .gear:hover .g-media,#rentals .rent-grid .gear:focus-visible .g-media{transform:translateY(-3px);border-color:rgba(63,212,255,.55)}
+#rentals .rent-grid .g-media img{padding:3%}
+#rentals .rent-grid .g-soon span{font-size:.55rem;letter-spacing:.18em}
+#rentals .rent-grid .gear h3{font:600 15px/1.25 Inter,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;margin:0;text-align:left}
+@media (min-width:700px){#rentals .rent-grid .gear h3{font-size:17px!important}}
+.rent-quote{display:flex;justify-content:center;margin:30px 0 22px}
+/* Event date on iPhone Safari: the native date control ignored width:100% (ran past the card),
+   rendered taller than its neighbours and showed nothing while empty. */
+.gear-form .field.date-field{position:relative}
+.gear-form .field input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:54px;min-height:54px;line-height:normal;text-align:left}
+.gear-form input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.gear-form input[type=date]::-webkit-datetime-edit{padding:0}
+.gear-form .field .date-ph{position:absolute;left:17px;bottom:0;height:54px;display:flex;align-items:center;pointer-events:none;
+  font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted-2)}
+.gear-form input[type=date]:valid + .date-ph{display:none}
