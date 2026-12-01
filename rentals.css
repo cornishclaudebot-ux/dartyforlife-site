@@ -1,32 +1,60 @@
-/* Rentals grid, 2026-11-30: photo tiles like the ticket page, two across on a phone.
-   Name under the photo; every spec, note and count lives in the tap sheet. */
+/* Rentals page only. Photo tiles, tap sheet, quote form. */
 .rent-top{padding-bottom:8px;text-align:center}
 .rent-top .sec-title{font-family:'Anton',sans-serif!important;font-weight:400!important;text-transform:uppercase!important;letter-spacing:.01em!important;line-height:.94!important;font-size:clamp(44px,11vw,88px)!important;margin:0}
-#rentals .gear-grid.rent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 12px!important}
-@media (min-width:700px){#rentals .gear-grid.rent-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px 18px!important}}
-@media (min-width:1100px){#rentals .gear-grid.rent-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-#rentals .rent-grid .gear{padding:0!important;border:0!important;background:none!important;border-radius:0;box-shadow:none!important}
-#rentals .rent-grid .gear:hover{transform:none}
-#rentals .rent-grid .g-media{aspect-ratio:1;margin:0 0 10px;border-radius:14px;border:1px solid #2a2a2a;transition:transform .25s ease,border-color .25s ease}
-#rentals .rent-grid .gear:hover .g-media,#rentals .rent-grid .gear:focus-visible .g-media{transform:translateY(-3px);border-color:rgba(63,212,255,.55)}
-#rentals .rent-grid .g-media img{padding:3%}
-#rentals .rent-grid .g-soon span{font-size:.55rem;letter-spacing:.18em}
-#rentals .rent-grid .gear h3{font:600 15px/1.25 Inter,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;margin:0;text-align:left}
-@media (min-width:700px){#rentals .rent-grid .gear h3{font-size:17px!important}}
-.rent-quote{display:flex;justify-content:center;margin:30px 0 22px}
-/* Event date on iPhone Safari: the native date control ignored width:100% (ran past the card),
-   rendered taller than its neighbours and showed nothing while empty. */
-.gear-form .field.date-field{position:relative}
-.gear-form .field input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:54px;min-height:54px;line-height:normal;text-align:left}
-.gear-form input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
-.gear-form input[type=date]::-webkit-datetime-edit{padding:0}
-.gear-form .field .date-ph{position:absolute;left:17px;bottom:0;height:54px;display:flex;align-items:center;pointer-events:none;
-  font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted-2)}
-.gear-form input[type=date]:valid + .date-ph{display:none}
-/* 11/30 alignment fix (Aiden: tiles not parallel). Safari vertically centres a <button>'s content,
-   so a one line name sat lower than a two line name beside it. Pin each tile to the top of its row. */
-#rentals .rent-grid{align-items:start!important}
-#rentals .rent-grid .gear{align-self:start!important;display:flex!important;flex-direction:column;justify-content:flex-start;align-items:stretch;height:auto!important}
-#rentals .rent-grid .g-media{width:100%;flex:none}
-#rentals .gear-grid.rent-grid{gap:24px 16px!important}
-@media (min-width:700px){#rentals .gear-grid.rent-grid{gap:32px 24px!important}}
+
+/* grid: two across on a phone, photo then name, nothing else */
+.rt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;align-items:start}
+.rt{appearance:none;display:flex;flex-direction:column;gap:10px;align-self:start;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rt img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:16px;background:#fff}
+.rt span{font:600 15px/1.25 Inter,sans-serif;letter-spacing:-.01em}
+.rt:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:16px}
+@media (hover:hover){.rt img{transition:opacity .2s}.rt:hover img{opacity:.88}}
+@media (min-width:700px){.rt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}.rt span{font-size:17px}}
+@media (min-width:1100px){.rt-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* one action under the grid; it unfolds the form */
+.rq-open{display:flex;width:max-content;margin:36px auto 0}
+.rq-open[hidden]{display:none}
+.rq{max-width:560px;margin:8px auto 0;scroll-margin-top:96px}
+.rq.rq-closed{display:none}
+.rq-fields{display:flex;flex-direction:column}
+.rq fieldset{border:0;margin:26px 0 0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+.rq legend{padding:0;margin:0 0 12px;font:500 16px/1.4 Inter,sans-serif;color:#8b8b87}
+.rq-chip{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #333;border-radius:100px;font:500 14px/1 Inter,sans-serif;color:#bdbdb8;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.rq .rq-chip input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.rq-chip:has(input:checked){background:#f2f2ee;border-color:#f2f2ee;color:#111}
+.rq-chip:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}
+.rq-ack{display:flex;gap:12px;align-items:flex-start;margin-top:26px;font:400 13px/1.5 Inter,sans-serif;color:#8b8b87;cursor:pointer}
+.rq .rq-ack input{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;border:1px solid #555;border-radius:5px;accent-color:#f2f2ee;-webkit-appearance:auto;appearance:auto}
+
+/* date: a small caption on desktop; on iPhone, where an empty date field is blank, the caption sits inside as the placeholder */
+.rq-date{position:relative;display:flex;flex-direction:column-reverse}
+.rq-date span{padding-top:14px;font:500 13px/1 Inter,sans-serif;color:#8b8b87}
+.rq-date input{display:block;box-sizing:border-box;min-width:0;max-width:100%;height:56px;text-align:left;color-scheme:dark}
+.rq-date input::-webkit-date-and-time-value{text-align:left;margin:0}
+@supports (-webkit-touch-callout:none){
+  .rq-date span{position:absolute;left:0;bottom:0;height:56px;padding:0;display:flex;align-items:center;font-size:16px;pointer-events:none}
+  .rq-date input:valid + span{display:none}
+}
+
+/* tap sheet */
+html.rs-lock{overflow:hidden}
+dialog.rs{width:min(640px,calc(100% - 24px));max-width:none;max-height:90dvh;margin:auto;padding:0;border:0;border-radius:22px;background:#151515;color:#eee;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog.rs::backdrop{background:#000c}
+.rs-x{position:sticky;top:12px;z-index:2;float:right;display:grid;place-items:center;width:44px;height:44px;margin:12px 12px -56px 0;padding:0;border:0;border-radius:50%;background:#111;color:#fff;cursor:pointer}
+.rs-x svg{width:18px;height:18px}
+.rs-photo{display:block;box-sizing:border-box;width:100%;aspect-ratio:3/2;padding:3%;object-fit:contain;background:#fff}
+.rs-thumbs{display:flex;gap:8px;padding:14px 22px 0;overflow-x:auto}
+.rs-thumbs button{flex:none;width:60px;height:46px;padding:0;border:2px solid transparent;border-radius:10px;background:#fff;overflow:hidden;cursor:pointer;opacity:.5}
+.rs-thumbs button[aria-pressed=true]{opacity:1}
+.rs-thumbs img{display:block;width:100%;height:100%;object-fit:contain}
+.rs-body{padding:22px 22px 8px}
+.rs-body h2{margin:0;font:600 26px/1.1 Inter,sans-serif;letter-spacing:-.035em}
+.rs-model{margin:6px 0 0;font:500 14px/1.4 Inter,sans-serif;color:#8b8b87}
+.rs-desc{margin:14px 0 0;font:400 15px/1.55 Inter,sans-serif;color:#bdbdb8}
+.rs-body dl{margin:18px 0 0}
+.rs-body dl div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-top:1px solid #2a2a2a;font:400 14px/1.4 Inter,sans-serif}
+.rs-body dt{flex:none;color:#8b8b87}
+.rs-body dd{margin:0;min-width:0;text-align:right;color:#eee;overflow-wrap:anywhere}
+.rs-foot{position:sticky;bottom:0;padding:14px 22px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#15151500,#151515 30%)}
+.rs-foot .btn{width:100%;justify-content:center}
