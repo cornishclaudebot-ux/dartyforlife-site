@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T10:46:25.485Z",
+ "updated": "2026-12-01T11:46:35.277Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
@@ -36,7 +36,7 @@
    "desc": "",
    "age": 18,
    "series": "tempe",
-   "sold": 270,
+   "sold": 272,
    "low": 20,
    "high": 35,
    "tiers": 2,
