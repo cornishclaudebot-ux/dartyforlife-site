@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T03:44:49.368Z",
+ "updated": "2026-12-01T04:15:02.469Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
@@ -16,7 +16,7 @@
    "desc": "AGES 18 AND OVER",
    "age": 18,
    "series": "bar",
-   "sold": 71,
+   "sold": 78,
    "low": 10,
    "high": 20,
    "tiers": 4,
@@ -36,7 +36,7 @@
    "desc": "",
    "age": 18,
    "series": "tempe",
-   "sold": 191,
+   "sold": 200,
    "low": 9.99,
    "high": 35,
    "tiers": 3,
@@ -100,7 +100,7 @@
    "desc": "AGES 18 & OVER",
    "age": 18,
    "series": "major",
-   "sold": 579,
+   "sold": 585,
    "low": 9.99,
    "high": 30,
    "tiers": 2,
