@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261121-map" />
-<link rel="stylesheet" href="premium.css?v=20261116-tix" />
-<link rel="stylesheet" href="rentals.css?v=20261130d" />
+<link rel="stylesheet" href="styles.css?v=20261130-lean" />
+<link rel="stylesheet" href="premium.css?v=20261130-lean" />
+<link rel="stylesheet" href="rentals.css?v=20261130e" />
 <script>if(navigator.globalPrivacyControl===true){window.doNotTrack="1"}</script>
   <script defer src="https://site-stats-dartyforlife.vercel.app/script.js" data-website-id="b3256c0a-fb20-445a-bf64-9430fa7dd86a" data-domains="dartyforlife.com,www.dartyforlife.com" data-do-not-track="true"></script>
 <!--SEO:LD--><!--/SEO:LD-->
@@ -37,36 +37,33 @@
   <h1 class="sec-title">Gear for rent</h1>
 </section>
 
-<!-- ===================== EQUIPMENT RENTALS ===================== -->
 <section id="rentals">
   <div class="wrap">
-    <div class="gear-grid rent-grid reveal" id="gearGrid"></div>
-    <div class="rent-quote"><a class="btn btn-primary" href="#rentForm">Request a quote</a></div>
-    <div class="gear-grid" style="margin-top:16px">
-      <form class="gear-form" method="POST" id="rentForm">
-        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
-        <h3>Request gear</h3>
-        <label class="field"><span>Name</span><input type="text" name="name" required placeholder="Your name" autocomplete="name" /></label>
-        <label class="field"><span>Email</span><input type="email" name="email" required placeholder="you@email.com" autocomplete="email" /></label>
-        <label class="field"><span>Phone</span><input type="tel" name="phone" required placeholder="(602) 555-0123" autocomplete="tel" /></label>
-        <label class="field date-field"><span>Event date</span><input type="date" name="event_date" required /><span class="date-ph" aria-hidden="true">Pick your date</span></label>
-        <fieldset class="gf-set" id="gearChecks"><legend>What do you need?</legend></fieldset>
-        <fieldset class="gf-set"><legend>Pickup or delivery?</legend>
-          <label class="check"><input type="radio" name="fulfillment" value="Pickup" required /><span>Pickup</span></label>
-          <label class="check"><input type="radio" name="fulfillment" value="Delivery" /><span>Delivery</span></label>
+    <div class="rt-grid" id="gearGrid"></div>
+    <a class="btn btn-primary rq-open" id="rentOpen" href="#rentForm">Request a quote</a>
+    <form class="join-form rq" method="POST" id="rentForm">
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="rq-fields">
+        <input type="text" name="name" required maxlength="80" placeholder="Name" aria-label="Name" autocomplete="name" />
+        <input type="email" name="email" required placeholder="Email" aria-label="Email" autocomplete="email" />
+        <input type="tel" name="phone" required maxlength="24" placeholder="Phone" aria-label="Phone" autocomplete="tel" inputmode="tel" />
+        <label class="rq-date"><input type="date" name="event_date" required aria-label="Event date" /><span aria-hidden="true">Event date</span></label>
+        <fieldset id="gearChecks"><legend>What do you need?</legend></fieldset>
+        <fieldset><legend>Pickup or delivery</legend>
+          <label class="rq-chip"><input type="radio" name="fulfillment" value="Pickup" required /><span>Pickup</span></label>
+          <label class="rq-chip"><input type="radio" name="fulfillment" value="Delivery" /><span>Delivery</span></label>
         </fieldset>
-        <fieldset class="gf-set"><legend>Damage protection</legend>
-          <label class="check"><input type="radio" name="protection" value="Damage waiver" required /><span>Add the damage waiver to my quote</span></label>
-          <label class="check"><input type="radio" name="protection" value="COI" /><span>I&#39;ll provide a Certificate of Insurance</span></label>
+        <fieldset><legend>Damage protection</legend>
+          <label class="rq-chip"><input type="radio" name="protection" value="Damage waiver" required /><span>Damage waiver</span></label>
+          <label class="rq-chip"><input type="radio" name="protection" value="COI" /><span>My own insurance (COI)</span></label>
         </fieldset>
-        <label class="gf-ack"><input type="checkbox" name="liability_ack" value="accepted" required />
+        <label class="rq-ack"><input type="checkbox" name="liability_ack" value="accepted" required />
           <span>I understand I am fully responsible for the equipment from pickup or delivery until it is returned, and fully liable for any damage, loss, or theft not covered by the protection selected above.</span></label>
-        <button class="btn btn-primary" type="submit">Send rental request
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <p class="list-msg" id="rentMsg" role="status" hidden>Request received. We'll get back to you with a quote.</p>
+        <button class="btn btn-primary" type="submit">Request a quote</button>
         <p class="list-fine">A signed rental agreement and security deposit are required before pickup or delivery. We use your phone number and email to answer this rental request only, not to send event promotions. See our <a href="privacy.html">privacy notice</a>.</p>
-      </form>
-    </div>
+      </div>
+      <p class="list-msg" id="rentMsg" role="status" hidden>Request received. We will get back to you with a quote.</p>
+    </form>
   </div>
 </section>
 
@@ -82,7 +79,8 @@
       <a href="18-and-over-events-phoenix.html">18+ events in Phoenix</a>
       <a href="texts.html">Text alerts</a>
     </nav></div>
-<script src="app.js?v=20261130-stage3"></script>
+<script src="app.js?v=20261130-lean"></script>
+<script src="rentals.js?v=20261130e"></script>
 
 <!-- Persistent glass navigation. Same destinations as the original hero. -->
 <nav class="gtabs glass-dock" id="heroTabs" aria-label="Browse DartyForLife">
