@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-05T12:10:55.177Z",
+ "updated": "2026-12-05T23:45:41.653Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
-   "date": "2026-12-04",
+   "date": "2026-12-05",
    "time": "9:00 PM",
    "title": "DARTYFORLIFE CHRISTMAS | SATURDAY",
    "url": "dartyforlife-christmas-2",
@@ -17,8 +17,8 @@
    "age": 18,
    "series": "major",
    "sold": 641,
-   "low": 15,
-   "high": 16.99,
+   "low": 20,
+   "high": 25,
    "tiers": 2,
    "pricesVerified": true,
    "lat": 33.4961217,
