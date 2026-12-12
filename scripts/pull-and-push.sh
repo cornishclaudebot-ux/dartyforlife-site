@@ -15,7 +15,7 @@
 # ============================================================
 set -uo pipefail
 
-export PATH="/Users/aidencornish/.nvm/versions/node/v22.22.3/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+export PATH="/Users/aidencornish/.nvm/versions/node/v22.22.3/bin:/Users/aidencornish/.local/node/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 REPO="/Users/aidencornish/dartyforlife-site"
 STATE="$REPO/logs/.pull-state"
 ALERT_TO="dartyforlife@gmail.com"
