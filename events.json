@@ -1,24 +1,24 @@
 {
- "updated": "2026-12-09T19:36:20.176Z",
+ "updated": "2026-12-12T04:20:26.218Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
-   "date": "2026-12-10",
+   "date": "2026-12-12",
    "time": "9:00 PM",
-   "title": "UGLY SWEATER NIGHT | THE 44",
-   "url": "pour-decisions-50",
-   "pid": "6b0f517636f0ed08da62dfb6",
+   "title": "THE 44 | CHRISTMAS EDITION",
+   "url": "the-44-christmas-edition",
+   "pid": "6b1c953ac6589ac2e2591907",
    "venue": "The 44 Live",
    "city": "Glendale, AZ 85302",
-   "flyer": "https://images.posh.vip/originals/6b19ad960731d56bbc3983e5",
+   "flyer": "https://images.posh.vip/originals/6b1c9874158b3d95430c1f18",
    "addr": "4494 W Peoria Ave, Glendale, AZ 85302, USA",
-   "end": "2026-12-11T02:00",
-   "desc": "AGES 18 AND OVER",
-   "age": 18,
+   "end": "2026-12-13T02:00",
+   "desc": "AGES 21 AND OVER",
+   "age": 21,
    "series": "bar",
    "low": 10,
-   "high": 20,
-   "tiers": 6,
+   "high": 19.5,
+   "tiers": 4,
    "pricesVerified": true
   }
  ]
