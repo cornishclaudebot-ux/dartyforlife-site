@@ -1,25 +1,5 @@
 {
- "updated": "2026-12-13T04:54:49.265Z",
+ "updated": "2026-12-13T09:07:09.349Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
- "events": [
-  {
-   "date": "2026-12-12",
-   "time": "9:00 PM",
-   "title": "THE 44 | CHRISTMAS EDITION",
-   "url": "the-44-christmas-edition",
-   "pid": "6b1c953ac6589ac2e2591907",
-   "venue": "The 44 Live",
-   "city": "Glendale, AZ 85302",
-   "flyer": "https://images.posh.vip/originals/6b1c9874158b3d95430c1f18",
-   "addr": "4494 W Peoria Ave, Glendale, AZ 85302, USA",
-   "end": "2026-12-13T02:00",
-   "desc": "AGES 21 AND OVER",
-   "age": 21,
-   "series": "bar",
-   "low": 12,
-   "high": 12,
-   "tiers": 1,
-   "pricesVerified": true
-  }
- ]
+ "events": []
 }
