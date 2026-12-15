@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T18:35:06.404Z",
+ "updated": "2026-12-15T23:05:43.550Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
@@ -20,6 +20,27 @@
    "high": 20,
    "tiers": 4,
    "pricesVerified": true
+  },
+  {
+   "date": "2027-01-09",
+   "time": "9:00 PM",
+   "title": "PRISMATIC",
+   "url": "prismatic-2",
+   "pid": "6b21b4065f331d266248820f",
+   "venue": "Stratus Event Center",
+   "city": "Phoenix, AZ 85031",
+   "flyer": "https://images.posh.vip/originals/6b21c15184d3f8f07e16774b",
+   "addr": "4344 W Indian School Rd, Phoenix, AZ 85031, USA",
+   "end": "2027-01-10T02:00",
+   "desc": "FREE RSVP | Ages 18 and over | Only free event of 2027",
+   "age": 18,
+   "series": "major",
+   "low": 0,
+   "high": 0,
+   "tiers": 1,
+   "pricesVerified": true,
+   "lat": 33.4961217,
+   "lng": -112.1541374
   }
  ]
 }
