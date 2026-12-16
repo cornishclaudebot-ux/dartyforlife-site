@@ -1,26 +1,7 @@
 {
- "updated": "2026-12-16T03:06:20.034Z",
+ "updated": "2026-12-16T09:07:17.728Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
-  {
-   "date": "2026-12-15",
-   "time": "9:00 PM",
-   "title": "THE 44 | $2 TUESDAY",
-   "url": "the-44-2-tuesday-7",
-   "pid": "6b2091deefff1c6554df94f3",
-   "venue": "The 44 Live",
-   "city": "Glendale, AZ 85302",
-   "flyer": "https://images.posh.vip/originals/6ac35eff4b9b6e997b34a3c9",
-   "addr": "4494 W Peoria Ave, Glendale, AZ 85302, USA",
-   "end": "2026-12-16T02:00",
-   "desc": "AGES 18 AND OVER",
-   "age": 18,
-   "series": "bar",
-   "low": 12.01,
-   "high": 12.01,
-   "tiers": 1,
-   "pricesVerified": true
-  },
   {
    "date": "2027-01-09",
    "time": "9:00 PM",
