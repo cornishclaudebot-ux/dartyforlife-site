@@ -216,20 +216,12 @@ body.theme-bars,body.theme-tempe {
 /* ============================================================
    PRISMATIC: the card is cut from the flyer's own two glasses.
    Base = the smoky translucent inside of the triangle, rim = its
-   beveled edge (white line, pink split above, blue split below),
+   bright edge (white line, pink split above, blue split below),
    and the liquid blue and purple glass sits where the gray was.
    ============================================================ */
 .nextmajor[data-ev-title="PRISMATIC" i] {
   --px-pink:#ff4fd8; --px-blue:#3a3cff; --px-violet:#8b3dff;
   position:relative; isolation:isolate; background:#000 !important;
-}
-.nextmajor[data-ev-title="PRISMATIC" i] .nm-body {
-  /* two cut edges that converge like the sides of the triangle: hard white
-     hairline, pink on one side, blue on the other, smoke between them.
-     --px-a/--px-at keep them in the clear space right of the text. */
-  --px-a:108deg; --px-b:113deg; --px-at:63%; --px-bt:66%;
-  --px-cut:linear-gradient(var(--px-a),transparent calc(var(--px-at) - 3px),#ff4fd866 calc(var(--px-at) - 2px),#ffffffa6 var(--px-at),#3a3cff80 calc(var(--px-at) + 2px),#ffffff14 calc(var(--px-at) + 4px),#ffffff00 calc(var(--px-at) + 90px)),
-    linear-gradient(var(--px-b),transparent calc(var(--px-bt) - 2px),#ff4fd840 calc(var(--px-bt) - 1px),#ffffff59 var(--px-bt),#3a3cff59 calc(var(--px-bt) + 2px),transparent calc(var(--px-bt) + 3px));
 }
 .nextmajor[data-ev-title="PRISMATIC" i] .nm-flyer { background-color:#000; }
 .nextmajor[data-ev-title="PRISMATIC" i] .nm-flyer::after {
@@ -238,7 +230,6 @@ body.theme-bars,body.theme-tempe {
 .nextmajor[data-ev-title="PRISMATIC" i] .nm-body {
   isolation:isolate; overflow:hidden;
   background:
-    var(--px-cut),
     radial-gradient(75% 90% at 100% 78%,#2f2cff38,transparent 72%),
     radial-gradient(65% 70% at 84% 0%,#7a2cff2e,transparent 72%),
     linear-gradient(90deg,#000 0%,#12110f 18%,#0f0d13 100%);
@@ -285,7 +276,6 @@ body.theme-bars,body.theme-tempe {
   .nextmajor[data-ev-title="PRISMATIC" i] .nm-body::before {
     background:url('media/events/prismatic-glass-phone.webp') right bottom/auto 100% no-repeat;
   }
-  .nextmajor[data-ev-title="PRISMATIC" i] .nm-body { --px-a:100deg; --px-b:104deg; --px-at:77%; --px-bt:80%; }
   .nextmajor[data-ev-title="PRISMATIC" i] .nm-meta { max-width:250px; }
   .nextmajor[data-ev-title="PRISMATIC" i] .feature-action { max-width:74%; }
 }
@@ -295,8 +285,6 @@ body.theme-bars,body.theme-tempe {
   }
   .nextmajor[data-ev-title="PRISMATIC" i] .nm-body {
     background:
-      linear-gradient(180deg,#000 0%,#0000 26%),
-      var(--px-cut),
       radial-gradient(80% 60% at 100% 85%,#2f2cff4d,transparent 74%),
       radial-gradient(70% 42% at 88% 46%,#7a2cff40,transparent 78%),
       linear-gradient(180deg,#000 0%,#12110f 20%,#0f0d13 100%);
