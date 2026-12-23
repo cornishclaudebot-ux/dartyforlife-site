@@ -154,7 +154,8 @@
   /* The header covers the top 72px. Running the picture 72px past the bottom
      centers it in the part people see, trimmed evenly top and bottom. */
   .hero--sub :is(.hero-video,.hero-poster){height:calc(100% + 72px)}
-  @media(max-width:760px){.hero.hero--sub{min-height:76svh!important}#events .wrap{padding-top:14px}}
+  /* Phone proportions and crop matched to his iPhone screenshot, 2026-12-22. */
+  @media(max-width:760px){.hero.hero--sub{min-height:68.6svh!important}.hero--sub :is(.hero-video,.hero-poster){height:calc(100% + 20px)}#events .wrap{padding-top:14px}}
 </style>
 
 <div class="marquee"><div class="marquee-track" id="mq1"></div></div>
