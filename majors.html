@@ -148,19 +148,20 @@
   .hero--sub .sec-sub{margin-inline:auto}
   /* Aiden 2026-12-22: the video runs on behind the calendar heading and melts
      into the page around the first flyer, further than the home hero does.
-     Phone crop started from his iPhone screenshot. */
+     Phone crop started from his iPhone screenshot. The svh part of the
+     #events margin is his "bring it up another 20%". */
   .hero.hero--sub{min-height:calc(75svh + 190px)!important;background:#090909}
   .hero--sub .hero-bg{bottom:3px;background:#090909}
-  .hero--sub :is(.hero-video,.hero-poster){object-position:50% 52%}
+  .hero--sub :is(.hero-video,.hero-poster){object-position:50% 56.5%}
   .hero--sub .hero-vignette{background:linear-gradient(180deg,#0002 0%,#09090900 22%,#0909090a 38%,#09090926 50%,#09090959 62%,#09090994 74%,#090909c7 85%,#090909ee 94%,#090909 99%)!important}
-  .hero--sub ~ #events{margin-top:-240px;z-index:2}
+  .hero--sub ~ #events{margin-top:calc(-240px - 13svh);z-index:2}
   #events .wrap{padding-top:22px}
   #events .sec-head :is(.eyebrow,.sec-title,.sec-sub){text-shadow:0 1px 14px #0009!important}
   #events .sec-head :is(.eyebrow,.sec-sub){color:#dcdcd8!important}
   @media(max-width:760px){
     .hero.hero--sub{min-height:calc(68.6svh + 150px)!important}
     .hero--sub :is(.hero-video,.hero-poster){object-position:50% 75%}
-    .hero--sub ~ #events{margin-top:-194px}
+    .hero--sub ~ #events{margin-top:calc(-194px - 11.2svh)}
     #events .wrap{padding-top:14px}
   }
 </style>
