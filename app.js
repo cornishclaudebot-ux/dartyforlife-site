@@ -480,6 +480,12 @@ function nextMajor(){
   return upcoming.find(e=>e.pid===FEATURED_HEADLINER_PID)
     || upcoming.sort((a,b)=>(a.date||"").localeCompare(b.date||""))[0] || null;
 }
+// Aiden 2026-12-22: Prismatic is billed as the one free event of 2027, not as
+// the next headliner. Keyed by Posh id, so every later event gets the default.
+const NEXT_LABELS={
+  "6b21b4065f331d266248820f":{ card:"Our one free event of 2027", chip:"2027 free event" }
+};
+const nextLabel=ev=>NEXT_LABELS[ev.pid]||{ card:"Next headliner", chip:"Next headliner" };
 let cdTimer=null;
 function renderNext(){
   const ev=nextMajor();
@@ -519,12 +525,12 @@ function renderNext(){
     return;
   }
   const d=parseDate(ev.date);
-  if(line) line.innerHTML=`<a class="nl-tag" href="#next"><span class="k">Next headliner</span><span class="sep">·</span><b>${esc(ev.title)}</b><span class="sep">·</span><span class="nl-date">${esc(eventDateLabel(ev))}</span></a>`;
+  if(line) line.innerHTML=`<a class="nl-tag" href="#next"><span class="k">${nextLabel(ev).chip}</span><span class="sep">·</span><b>${esc(ev.title)}</b><span class="sep">·</span><span class="nl-date">${esc(eventDateLabel(ev))}</span></a>`;
   if(card){
     const going=""; // his call: the countdown card doesn't need the head count (it lives on the event cards)
     const cdCells=["Days","Hours","Mins","Secs"].map(l=>`<div class="cds-cell"><div class="num" data-k="${l}">--</div><div class="cds-lab">${l}</div></div>`).join("");
     if(strip){
-      strip.innerHTML=`<span class="cds-k">Next headliner in</span><div class="cds-row" role="group" aria-label="Countdown to ${esc(ev.title)}">${cdCells}</div>`;
+      strip.innerHTML=`<span class="cds-k">${nextLabel(ev).chip} in</span><div class="cds-row" role="group" aria-label="Countdown to ${esc(ev.title)}">${cdCells}</div>`;
       strip.hidden=false; strip.classList.add("in");
     }
     // The WHOLE card is the ticket button (his call: no inner Get Tickets, the
@@ -549,7 +555,7 @@ function renderNext(){
     card.innerHTML=`
       <div class="nm-flyer" ${ev.flyer?`style="background-image:url('${esc(flyerSrc(ev.flyer))}'),url('${esc(ev.flyer)}')"`:""}></div>
       <div class="nm-body">
-        <span class="eyebrow">Next headliner</span>
+        <span class="eyebrow">${nextLabel(ev).card}</span>
         <div class="nm-name">${esc(ev.title)}</div>
         <p class="sr-only">${esc(ev.title)}, ${WK[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}${ev.time?`, doors ${esc(ev.time)}`:""}${ev.venue?`, at ${esc(ev.venue)}`:""}.</p>
         <div class="nm-meta">
