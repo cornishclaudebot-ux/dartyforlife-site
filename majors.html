@@ -146,16 +146,23 @@
   .hero--sub{min-height:72svh}
   .hero--sub .hero-inner{text-align:center;padding:0 22px}
   .hero--sub .sec-sub{margin-inline:auto}
-  /* Aiden 2026-12-22: the video runs down to the calendar. Taller hero, the
-     fade held to the last stretch, and a tighter top on the calendar. */
-  .hero.hero--sub{min-height:75svh!important}
-  .hero--sub .hero-vignette{background:linear-gradient(180deg,#0002 0%,#0000 30%,#0000 76%,#090909 100%)!important}
+  /* Aiden 2026-12-22: the video runs on behind the calendar heading and melts
+     into the page around the first flyer, further than the home hero does.
+     Phone crop started from his iPhone screenshot. */
+  .hero.hero--sub{min-height:calc(75svh + 190px)!important;background:#090909}
+  .hero--sub .hero-bg{bottom:3px;background:#090909}
+  .hero--sub :is(.hero-video,.hero-poster){object-position:50% 52%}
+  .hero--sub .hero-vignette{background:linear-gradient(180deg,#0002 0%,#09090900 22%,#0909090a 38%,#09090926 50%,#09090959 62%,#09090994 74%,#090909c7 85%,#090909ee 94%,#090909 99%)!important}
+  .hero--sub ~ #events{margin-top:-240px;z-index:2}
   #events .wrap{padding-top:22px}
-  /* The header covers the top 72px. Running the picture 72px past the bottom
-     centers it in the part people see, trimmed evenly top and bottom. */
-  .hero--sub :is(.hero-video,.hero-poster){height:calc(100% + 72px)}
-  /* Phone proportions and crop matched to his iPhone screenshot, 2026-12-22. */
-  @media(max-width:760px){.hero.hero--sub{min-height:68.6svh!important}.hero--sub :is(.hero-video,.hero-poster){height:calc(100% + 20px)}#events .wrap{padding-top:14px}}
+  #events .sec-head :is(.eyebrow,.sec-title,.sec-sub){text-shadow:0 1px 14px #0009!important}
+  #events .sec-head :is(.eyebrow,.sec-sub){color:#dcdcd8!important}
+  @media(max-width:760px){
+    .hero.hero--sub{min-height:calc(68.6svh + 150px)!important}
+    .hero--sub :is(.hero-video,.hero-poster){object-position:50% 75%}
+    .hero--sub ~ #events{margin-top:-194px}
+    #events .wrap{padding-top:14px}
+  }
 </style>
 
 <div class="marquee"><div class="marquee-track" id="mq1"></div></div>
