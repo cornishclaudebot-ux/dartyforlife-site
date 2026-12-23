@@ -212,3 +212,104 @@ body.theme-bars,body.theme-tempe {
   #upcoming .sec-head{margin-bottom:18px}
   #upcoming .sec-head .sec-sub{display:none}
 }
+
+/* ============================================================
+   PRISMATIC: the card is cut from the flyer's own two glasses.
+   Base = the smoky translucent inside of the triangle, rim = its
+   beveled edge (white line, pink split above, blue split below),
+   and the liquid blue and purple glass sits where the gray was.
+   ============================================================ */
+.nextmajor[data-ev-title="PRISMATIC" i] {
+  --px-pink:#ff4fd8; --px-blue:#3a3cff; --px-violet:#8b3dff;
+  position:relative; isolation:isolate; background:#000 !important;
+}
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-body {
+  /* two cut edges that converge like the sides of the triangle: hard white
+     hairline, pink on one side, blue on the other, smoke between them.
+     --px-a/--px-at keep them in the clear space right of the text. */
+  --px-a:108deg; --px-b:113deg; --px-at:63%; --px-bt:66%;
+  --px-cut:linear-gradient(var(--px-a),transparent calc(var(--px-at) - 3px),#ff4fd866 calc(var(--px-at) - 2px),#ffffffa6 var(--px-at),#3a3cff80 calc(var(--px-at) + 2px),#ffffff14 calc(var(--px-at) + 4px),#ffffff00 calc(var(--px-at) + 90px)),
+    linear-gradient(var(--px-b),transparent calc(var(--px-bt) - 2px),#ff4fd840 calc(var(--px-bt) - 1px),#ffffff59 var(--px-bt),#3a3cff59 calc(var(--px-bt) + 2px),transparent calc(var(--px-bt) + 3px));
+}
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-flyer { background-color:#000; }
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-flyer::after {
+  background:linear-gradient(90deg,transparent 95%,#000 100%);
+}
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-body {
+  isolation:isolate; overflow:hidden;
+  background:
+    var(--px-cut),
+    radial-gradient(75% 90% at 100% 78%,#2f2cff38,transparent 72%),
+    radial-gradient(65% 70% at 84% 0%,#7a2cff2e,transparent 72%),
+    linear-gradient(90deg,#000 0%,#12110f 18%,#0f0d13 100%);
+}
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-body > * { position:relative; }
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-body > .sr-only { position:absolute; }
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-body::before {
+  content:""; display:block; position:absolute; inset:0; width:auto; height:auto; z-index:-1;
+  background:url('media/events/prismatic-glass.webp') right center/cover no-repeat;
+  mix-blend-mode:screen; opacity:1; filter:none; border-radius:0;
+}
+/* the beveled edge: one bright hairline that splits pink and blue, with the
+   light falling inward the way it does along the sides of the triangle */
+.nextmajor[data-ev-title="PRISMATIC" i]::after {
+  content:"" !important; display:block !important; position:absolute; inset:0; z-index:3;
+  width:auto; height:auto; padding:1.5px; border-radius:inherit; pointer-events:none; opacity:1;
+  background:conic-gradient(from 210deg,#ffffff30,var(--px-blue),#fff 14%,#ffffff40 24%,var(--px-pink) 36%,#fff 44%,#ffffff40 54%,var(--px-violet) 66%,var(--px-blue) 74%,#fff 82%,var(--px-pink) 92%,#ffffff30);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+.nextmajor[data-ev-title="PRISMATIC" i]::before {
+  content:"" !important; display:block !important; position:absolute; inset:0; z-index:2;
+  width:auto; height:auto; border-radius:inherit; pointer-events:none; opacity:1; background:none;
+  box-shadow:inset 0 5px 5px -3px #ff4fd899,inset 0 -6px 6px -3px #3a3cffcc,
+    inset 5px 0 6px -3px #8b3dff80,inset -5px 0 6px -3px #3a3cff99,inset 0 0 30px #5c32ff24;
+}
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-name {
+  text-shadow:0 -.045em 0 #e94fd0,0 .045em 0 #3a3cff;
+}
+.nextmajor[data-ev-title="PRISMATIC" i] :is(.eyebrow,.nm-meta,.feature-action) { color:#fff !important; }
+.nextmajor[data-ev-title="PRISMATIC" i] .eyebrow { white-space:nowrap; font-weight:600; }
+.nextmajor[data-ev-title="PRISMATIC" i] .nm-meta svg { fill:#fff; stroke:#fff; }
+.nextmajor[data-ev-title="PRISMATIC" i] .feature-action {
+  border-top:1px solid transparent;
+  border-image:linear-gradient(90deg,var(--px-pink),#fff 30%,var(--px-violet) 65%,var(--px-blue)) 1;
+}
+@media(min-width:1180px) {
+  /* the details stay in the clear glass, left of the liquid */
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-meta { max-width:320px; }
+  .nextmajor[data-ev-title="PRISMATIC" i] .feature-action { max-width:236px; }
+}
+@media(max-width:1179px) {
+  .nextmajor[data-ev-title="PRISMATIC" i] .eyebrow { font-size:clamp(11px,3.3vw,14px); letter-spacing:.1em; }
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-body::before {
+    background:url('media/events/prismatic-glass-phone.webp') right bottom/auto 100% no-repeat;
+  }
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-body { --px-a:100deg; --px-b:104deg; --px-at:77%; --px-bt:80%; }
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-meta { max-width:250px; }
+  .nextmajor[data-ev-title="PRISMATIC" i] .feature-action { max-width:74%; }
+}
+@media(max-width:760px) {
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-flyer::after {
+    background:linear-gradient(180deg,transparent 74%,#000 97%);
+  }
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-body {
+    background:
+      linear-gradient(180deg,#000 0%,#0000 26%),
+      var(--px-cut),
+      radial-gradient(80% 60% at 100% 85%,#2f2cff4d,transparent 74%),
+      radial-gradient(70% 42% at 88% 46%,#7a2cff40,transparent 78%),
+      linear-gradient(180deg,#000 0%,#12110f 20%,#0f0d13 100%);
+  }
+}
+@media(min-width:761px) and (max-width:1179px) {
+  /* this narrow crop lands on the flyer's date and city lines: hide the
+     sliced text at top and bottom center, keep the corner glass */
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-flyer { background-position:center 48%; }
+  .nextmajor[data-ev-title="PRISMATIC" i] .nm-flyer::after {
+    background:
+      radial-gradient(30% 9% at 50% 0,#000 72%,transparent),
+      radial-gradient(30% 9% at 50% 100%,#000 72%,transparent),
+      linear-gradient(90deg,transparent 95%,#000 100%);
+  }
+}
