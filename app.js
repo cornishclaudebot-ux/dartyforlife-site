@@ -483,7 +483,7 @@ function nextMajor(){
 // Aiden 2026-12-22: Prismatic is billed as the one free event of 2027, not as
 // the next headliner. Keyed by Posh id, so every later event gets the default.
 const NEXT_LABELS={
-  "6b21b4065f331d266248820f":{ card:"Our one free event of 2027", chip:"2027 free event" }
+  "6b21b4065f331d266248820f":{ card:"Free 2027 event", chip:"2027 free event" }
 };
 const nextLabel=ev=>NEXT_LABELS[ev.pid]||{ card:"Next headliner", chip:"Next headliner" };
 let cdTimer=null;
