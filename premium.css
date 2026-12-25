@@ -363,6 +363,20 @@ dialog.mpop::backdrop{background:#000c}
   .premium-home.hero-melt #next{margin-top:calc(-140px - 5svh)}
 }
 
+/* iPhone: the WHOLE clip, nothing cropped. Aiden 2026-12-25: "Make sure the whole video's in
+   it for the iPhone." The melt above still cropped 95 to 147px off the top on phones. Here the
+   hero takes the clip's own 9:16 shape at full width, so the top, both sides and the bottom
+   are all in frame. The stage sits in the upper part of the clip, so the logo drops to just
+   below it, and the countdown and the headliner card ride up over the crowd at the bottom,
+   where the video melts into the page. Sizes are in vw because the clip scales with the
+   screen width. The extra 3px is the seam fix (.hero-bg stops 3px short). */
+@media(max-width:560px){
+  .premium-home.hero-melt .hero:not(.hero--sub){min-height:0;height:calc(177.78vw + 3px);padding:0 22px;justify-content:flex-start}
+  .premium-home.hero-melt .hero:not(.hero--sub) .hero-inner{padding:82vw 22px 0}
+  .premium-home.hero-melt :is(.hero-video,.hero-poster){object-position:50% 0}
+  .premium-home.hero-melt #next{margin-top:calc(-62.34vw - 8px)}
+}
+
 /* ---- Card lift headroom, 2026-12-25 ----
    Aiden: the top of a card got cut off when it was hovered or tapped, on the merch,
    artist and influencer rows alike. Cause: the swipe row scrolls sideways, so it clips
