@@ -317,12 +317,12 @@ function buildNav(){
     <div class="menu-top"><a href="index.html" aria-label="DartyForLife home">DartyForLife</a></div>
     <nav class="menu-links" aria-label="Explore DartyForLife">
       <a href="index.html#upcoming">All events</a>
+      <a href="index.html#merch">Merch</a>
       <a href="majors.html"${current('majors.html')}>Headliners</a>
       <a href="bars.html"${current('bars.html')}>Glendale</a>
       <a href="tempe.html"${current('tempe.html')}>Tempe</a>
       <a href="scottsdale.html"${current('scottsdale.html')}>Scottsdale</a>
       <a href="rentals.html"${current('rentals.html')}>Rentals</a>
-      <a href="index.html#merch">Merch</a>
     </nav>
   </dialog>`;
   const main=document.querySelector('main');if(main){ main.id=main.id||'main-content';document.querySelector('.skip-link').href='#'+main.id; }
