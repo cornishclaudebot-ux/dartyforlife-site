@@ -309,7 +309,7 @@ function buildNav(){
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site" id="header"><nav class="nav" aria-label="Primary">
     <a href="index.html" class="brand" aria-label="DartyForLife home"><img src="media/brand/logo_real_h.png" alt="DartyForLife" width="430" height="40"></a>
-    <div class="nav-links"><a href="index.html#upcoming">Events</a><a href="rentals.html"${current('rentals.html')}>Rentals</a></div>
+    <div class="nav-links"><a href="index.html#upcoming">Events</a><a href="rentals.html"${current('rentals.html')}>Rentals</a><a href="shop.html"${current('shop.html')}>Merch</a></div>
     <div class="nav-right"><a class="btn btn-primary btn-sm nav-tickets" href="index.html#upcoming">Tickets</a>
       <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button></div>
   </nav></header>
@@ -322,6 +322,7 @@ function buildNav(){
       <a href="tempe.html"${current('tempe.html')}>Tempe</a>
       <a href="scottsdale.html"${current('scottsdale.html')}>Scottsdale</a>
       <a href="rentals.html"${current('rentals.html')}>Rentals</a>
+      <a href="shop.html"${current('shop.html')}>Merch</a>
     </nav>
   </dialog>`;
   const main=document.querySelector('main');if(main){ main.id=main.id||'main-content';document.querySelector('.skip-link').href='#'+main.id; }
@@ -355,6 +356,7 @@ function buildFooter(){
         <a data-tickets="org" href="${withTrk(CONFIG.posh)}" target="_blank" rel="noopener">Tickets · Posh</a>
         <a href="18-and-over-events-phoenix.html">18+ events in Phoenix</a>
         <a href="texts.html">Text alerts</a>
+        <a href="shop.html">Merch</a>
         <a href="rentals.html">Rent our gear</a>
         <a href="${CONFIG.ig}" target="_blank" rel="noopener">Instagram</a>
         <a href="${CONFIG.tt}" target="_blank" rel="noopener">TikTok</a>
