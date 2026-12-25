@@ -8,7 +8,12 @@
 .rt img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:16px;background:#fff}
 .rt span{font:600 15px/1.25 Inter,sans-serif;letter-spacing:-.01em}
 .rt:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:16px}
-@media (hover:hover){.rt img{transition:opacity .2s}.rt:hover img{opacity:.88}}
+/* Aiden 2026-12-25: a tile lifts and lights up under the cursor or a finger, the same
+   way the artist cards do on the home page. Replaces the old dim on hover. */
+.rt{transition:transform .3s var(--ease,ease)}
+.rt img{transition:box-shadow .3s}
+.rt:hover,.rt:active{transform:translateY(-6px)}
+.rt:hover img,.rt:active img{box-shadow:0 0 0 1px rgba(63,212,255,.55),0 26px 60px -30px rgba(12,99,237,.55)}
 @media (min-width:700px){.rt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}.rt span{font-size:17px}}
 @media (min-width:1100px){.rt-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 

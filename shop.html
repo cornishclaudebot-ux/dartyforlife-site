@@ -4,22 +4,22 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Merch: DARTYFORLIFE · Phoenix</title>
-<meta name="description" content="DartyForLife merch out of Phoenix, Arizona. Join the list to hear when the first drop lands." />
+<meta name="description" content="DartyForLife merch out of Phoenix, Arizona. Leave your number to get a text when the first drop lands." />
 <meta name="theme-color" content="#080907" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta name="robots" content="index, follow, noimageai" />
 <meta name="copyright" content="DartyForLife LLC. All rights reserved. Unauthorized copying, scraping, or replication of this site's design, content, or code is prohibited." />
 <link rel="canonical" href="https://dartyforlife.com/shop.html" />
 <meta property="og:title" content="Merch: DARTYFORLIFE" />
-<meta property="og:description" content="Join the list to hear when the first drop lands." />
+<meta property="og:description" content="Leave your number to get a text when the first drop lands." />
 <meta property="og:image" content="https://dartyforlife.com/og.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=20261130-lean" />
-<link rel="stylesheet" href="premium.css?v=20261222-prismatic2" />
-<link rel="stylesheet" href="rentals.css?v=20261130e" />
-<link rel="stylesheet" href="shop.css?v=20261225" />
+<link rel="stylesheet" href="premium.css?v=20261225-merch3" />
+<link rel="stylesheet" href="rentals.css?v=20261225" />
+<link rel="stylesheet" href="shop.css?v=20261225b" />
 <script>if(navigator.globalPrivacyControl===true){window.doNotTrack="1"}</script>
   <script defer src="https://site-stats-dartyforlife.vercel.app/script.js" data-website-id="b3256c0a-fb20-445a-bf64-9430fa7dd86a" data-domains="dartyforlife.com,www.dartyforlife.com" data-do-not-track="true"></script>
 <!--SEO:LD--><!--/SEO:LD-->
@@ -41,15 +41,15 @@
 <section id="shop">
   <div class="wrap">
     <div class="rt-grid" id="shopGrid" hidden></div>
-    <p class="shop-lede" id="shopLede">The first drop is in the works. Get on the list and you will hear about it first.</p>
-    <form class="join-form shop-form" method="POST" id="shopForm">
-      <input type="hidden" name="interested_event" value="Merch drop" />
+    <p class="shop-lede" id="shopLede">The first drop is in the works. Leave your number and we will text you when it lands.</p>
+    <form class="join-form merch-form shop-form" method="POST" id="shopForm" data-merch-notify novalidate>
       <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
-      <input type="email" name="email" required placeholder="Email" aria-label="Email" autocomplete="email" />
-      <input type="tel" name="phone" placeholder="Phone (optional)" aria-label="Phone, optional" autocomplete="tel" inputmode="tel" />
-      <button class="btn btn-primary" type="submit">Notify me</button>
-      <p class="list-msg" id="shopMsg" role="status" hidden>You're on the list. See you in the desert.</p>
-      <p class="list-fine">By joining you agree to receive texts/emails from DartyForLife. Reply STOP anytime.</p>
+      <div class="merch-line">
+        <input type="tel" name="phone" required maxlength="24" placeholder="Phone" aria-label="Mobile number" autocomplete="tel" inputmode="tel" />
+        <button class="btn btn-primary" type="submit">Notify me when it drops</button>
+      </div>
+      <label class="merch-consent"><input type="checkbox" name="consent" required /><span>I agree to receive recurring automated marketing text messages from DartyForLife at the number provided, including presale codes and event announcements. Consent is not a condition of purchase. Message and data rates may apply. Message frequency varies. Reply STOP to cancel, HELP for help.</span></label>
+      <p class="list-msg" id="shopMsg" role="status" hidden>You're on the list. We will text you when it drops.</p>
     </form>
   </div>
 </section>
@@ -66,8 +66,8 @@
       <a href="18-and-over-events-phoenix.html">18+ events in Phoenix</a>
       <a href="texts.html">Text alerts</a>
     </nav></div>
-<script src="app.js?v=20261222-prismatic3"></script>
-<script src="shop.js?v=20261225"></script>
+<script src="app.js?v=20261225-merch2"></script>
+<script src="shop.js?v=20261225b"></script>
 
 <!-- Persistent glass navigation. Same destinations as the original hero. -->
 <nav class="gtabs glass-dock" id="heroTabs" aria-label="Browse DartyForLife">

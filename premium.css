@@ -301,3 +301,70 @@ body.theme-bars,body.theme-tempe {
       linear-gradient(90deg,transparent 95%,#000 100%);
   }
 }
+
+/* ---- Merch coming soon: card row, waitlist pop-up, notify form (home and shop page), 2026-12-25 ----
+   Cards reuse the artist row. Each card is a button that opens the pop-up. */
+.mcard{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+/* width and height attributes reserve the square; height:auto lets aspect-ratio win over the attribute */
+.mcard img{height:auto;background:#e1ded9}
+.mcard .a2-body,.mcard .a2-name{display:block}
+.mcard:focus-visible{outline:2px solid #f7f7f4;outline-offset:3px}
+.merch-cta{margin-top:22px}
+html.mpop-lock{overflow:hidden}
+dialog.mpop{width:min(440px,calc(100% - 24px));max-width:none;max-height:92dvh;margin:auto;padding:0;border:0;border-radius:22px;background:#151515;color:#eee;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog.mpop::backdrop{background:#000c}
+.mpop-x{position:sticky;top:12px;z-index:2;float:right;display:grid;place-items:center;width:44px;height:44px;margin:12px 12px -56px 0;padding:0;border:0;border-radius:50%;background:#111;color:#fff;cursor:pointer}
+.mpop-x svg{width:18px;height:18px}
+/* square when the screen has room; on a short screen the box gets shorter and the whole item still shows */
+.mpop-photo{display:block;width:100%;height:auto;aspect-ratio:1;max-height:max(180px,calc(92dvh - 400px));object-fit:contain;background:#e1ded9}
+.mpop-photo[hidden]{display:none}
+.mpop-body{padding:22px 22px max(24px,env(safe-area-inset-bottom))}
+.mpop-photo[hidden]+.mpop-body{padding-top:30px}
+.mpop-body h2{margin:0;padding-right:48px;font:600 26px/1.1 'Inter',sans-serif;letter-spacing:-.035em}
+.mpop-body h2:focus{outline:none}
+.mpop-sub{margin:6px 0 0;font:500 14px/1.4 'Inter',sans-serif;color:#8b8b87}
+.merch-form{max-width:560px;margin-top:26px}
+.merch-form[hidden]{display:none}
+.mpop .merch-form{max-width:none;margin-top:10px}
+.merch-line{display:flex;align-items:flex-end;gap:18px}
+.merch-line input{flex:1;min-width:0}
+.join-form .merch-line button[type=submit]{margin-top:0;flex:none;white-space:nowrap}
+.mpop .merch-line{flex-direction:column;align-items:stretch;gap:0}
+.mpop .join-form .merch-line button[type=submit]{margin-top:22px}
+.merch-consent{display:flex;align-items:flex-start;gap:12px;margin-top:18px;font:400 12px/1.55 'Inter',sans-serif;color:#8b8b87;cursor:pointer}
+.join-form .merch-consent input{flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1px solid #666;border-radius:6px;background:transparent center/14px no-repeat}
+.join-form .merch-consent input:checked{border-color:#f7f7f4;background-color:#f7f7f4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23090909' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.join-form .merch-consent input:focus-visible{outline:2px solid #f7f7f4;outline-offset:2px}
+@media (max-width:560px){
+  .merch-cta .btn{width:100%;justify-content:center}
+  .merch-line{flex-direction:column;align-items:stretch;gap:0}
+  .join-form .merch-line button[type=submit]{margin-top:22px}
+}
+
+/* ---- Home hero melts in behind the next headliner, 2026-12-25 ----
+   Aiden: do what the Headliners page does, "bring it down a little bit" and "have it
+   bleed into the backdrop behind Prismatic". Only while a headliner card is showing
+   (app.js puts hero-melt on the body). The video runs 170px (desktop) or 140px (phone)
+   further down, the countdown and the top of the card ride up over it, and the picture
+   sits lower so the stage clears the glass header. The bottom padding (the hero's own
+   56px plus the added height) holds the logo exactly where it was. Fade and seam fix are the Headliners recipe: one eased nine
+   stop gradient to the page colour, video stopped 3px short. */
+.premium-home.hero-melt .hero:not(.hero--sub){min-height:calc(85svh + 170px);padding-bottom:226px;background:#090909}
+.premium-home.hero-melt .hero-bg{bottom:3px;background:#090909}
+.premium-home.hero-melt :is(.hero-video,.hero-poster){object-position:50% 42%}
+.premium-home.hero-melt .hero-vignette{background:linear-gradient(180deg,#0002 0%,#09090900 22%,#0909090a 38%,#09090926 50%,#09090959 62%,#09090994 74%,#090909c7 85%,#090909ee 94%,#090909 99%)!important}
+.premium-home.hero-melt #next{margin-top:calc(-170px - 10svh);z-index:2}
+.premium-home.hero-melt .cd-strip :is(.cds-k,.num,.cds-lab){text-shadow:0 1px 14px #000b}
+.premium-home.hero-melt .cd-strip :is(.cds-k,.cds-lab){color:#dcdcd8}
+@media(max-width:760px){
+  .premium-home.hero-melt .hero:not(.hero--sub){min-height:0;height:calc(52svh + 140px);padding-bottom:196px}
+  .premium-home.hero-melt :is(.hero-video,.hero-poster){object-position:50% 80%}
+  .premium-home.hero-melt #next{margin-top:calc(-140px - 5svh)}
+}
+
+/* ---- Card lift headroom, 2026-12-25 ----
+   Aiden: the top of a card got cut off when it was hovered or tapped, on the merch,
+   artist and influencer rows alike. Cause: the swipe row scrolls sideways, so it clips
+   anything above its own box, and the hovered card lifts 6px. The row now carries 12px
+   of headroom, pulled back with a negative margin so the layout does not move. */
+.artist-row{padding-top:12px;margin-top:-12px}

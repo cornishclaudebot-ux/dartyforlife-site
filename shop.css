@@ -1,6 +1,6 @@
 /* Merch page only. Grid, tap sheet and chips come from rentals.css. */
 .shop-lede{max-width:34ch;margin:18px auto 0;font:400 17px/1.5 Inter,sans-serif;color:#bdbdb8;text-align:center}
-.shop-form{max-width:480px;margin:28px auto 0}
+.shop-form{max-width:520px;margin:28px auto 0}
 .shop-form[hidden],.shop-lede[hidden],#shopGrid[hidden]{display:none}
 .rt .shop-price{font-weight:500;color:#bdbdb8}
 .shop-sizes{border:0;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}

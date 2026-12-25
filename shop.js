@@ -1,4 +1,4 @@
-/* DARTYFORLIFE merch. Loaded on shop.html only, after app.js (uses esc, sendLead, submitHonest).
+/* DARTYFORLIFE merch. Loaded on shop.html only, after app.js (uses esc).
 
    PRODUCTS stays empty until real stock exists. An item appears only when it has a
    real photo, a real price and a real checkout link, so nothing unfinished can show.
@@ -20,10 +20,7 @@ const PRODUCTS=[];
   const gone=p=>p.variants.every(v=>v.soldOut);
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
-  form.addEventListener("submit",e=>{
-    e.preventDefault();
-    submitHonest(form,sendLead("list",form),"shopMsg","input, button[type=submit], .list-fine");
-  });
+  /* The notify form submits through app.js (data-merch-notify). */
   if(!ready.length) return;
 
   lede.hidden=true; form.hidden=true; grid.hidden=false;

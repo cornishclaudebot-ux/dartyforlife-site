@@ -309,7 +309,7 @@ function buildNav(){
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site" id="header"><nav class="nav" aria-label="Primary">
     <a href="index.html" class="brand" aria-label="DartyForLife home"><img src="media/brand/logo_real_h.png" alt="DartyForLife" width="430" height="40"></a>
-    <div class="nav-links"><a href="index.html#upcoming">Events</a><a href="rentals.html"${current('rentals.html')}>Rentals</a><a href="shop.html"${current('shop.html')}>Merch</a></div>
+    <div class="nav-links"><a href="index.html#upcoming">Events</a><a href="rentals.html"${current('rentals.html')}>Rentals</a></div>
     <div class="nav-right"><a class="btn btn-primary btn-sm nav-tickets" href="index.html#upcoming">Tickets</a>
       <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button></div>
   </nav></header>
@@ -322,7 +322,7 @@ function buildNav(){
       <a href="tempe.html"${current('tempe.html')}>Tempe</a>
       <a href="scottsdale.html"${current('scottsdale.html')}>Scottsdale</a>
       <a href="rentals.html"${current('rentals.html')}>Rentals</a>
-      <a href="shop.html"${current('shop.html')}>Merch</a>
+      <a href="index.html#merch">Merch</a>
     </nav>
   </dialog>`;
   const main=document.querySelector('main');if(main){ main.id=main.id||'main-content';document.querySelector('.skip-link').href='#'+main.id; }
@@ -356,7 +356,6 @@ function buildFooter(){
         <a data-tickets="org" href="${withTrk(CONFIG.posh)}" target="_blank" rel="noopener">Tickets · Posh</a>
         <a href="18-and-over-events-phoenix.html">18+ events in Phoenix</a>
         <a href="texts.html">Text alerts</a>
-        <a href="shop.html">Merch</a>
         <a href="rentals.html">Rent our gear</a>
         <a href="${CONFIG.ig}" target="_blank" rel="noopener">Instagram</a>
         <a href="${CONFIG.tt}" target="_blank" rel="noopener">TikTok</a>
@@ -515,6 +514,10 @@ function renderNext(){
      calendar is empty too. */
   const nextSec=document.getElementById("next");
   if(nextSec) nextSec.style.display=(!ev&&document.getElementById("upcoming")&&EVENTS.some(isUpcoming))?"none":"";
+  /* Home: the hero video runs on behind the countdown and the headliner card
+     (styles under hero-melt in premium.css). Only while a headliner is showing,
+     so an empty spot never leaves a tall faded video above the calendar. */
+  document.body.classList.toggle("hero-melt",!!ev);
   if(!ev){
     if(line) line.innerHTML="";
     if(strip){ strip.hidden=true; strip.innerHTML=""; }
@@ -923,6 +926,103 @@ if(listForm){
 }
 /* Ambassador application: name, phone, Instagram. Goes to the owner's inbox
    through the same leads endpoint (kind "ambassador"), never to the drop list. */
+/* Merch drop list. The number is saved through the text consent endpoint, the
+   same one texts.html uses, so every row is a real consent record and can be
+   texted when the drop goes live. source_url ends in #merch (plus the item that
+   was tapped, when there is one), which is how this list is told apart from the
+   general text list. The wording beside the checkbox must match
+   DISCLOSURES["dfl-v1"] in social-command-center/src/app/api/public/sms-optin/route.ts
+   word for word. Nothing here sends a text. */
+const SMS_OPTIN_URL="https://social-command-center-lemon.vercel.app/api/public/sms-optin";
+const MERCH_DISCLOSURE="I agree to receive recurring automated marketing text messages from DartyForLife at the number provided, including presale codes and event announcements. Consent is not a condition of purchase. Message and data rates may apply. Message frequency varies. Reply STOP to cancel, HELP for help.";
+const merchJoined=()=>{ try{ return localStorage.getItem("dfl-merch-wait")==="1"; }catch(_){ return false; } };
+function bindMerchForm(form,getItem){
+  const ph=form.elements.phone, ok=form.querySelector(".list-msg");
+  if(!ph||!ok) return;
+  ph.addEventListener("input",()=>ph.setCustomValidity(""));
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    let d=ph.value.replace(/\D/g,"");
+    if(d.length===11&&d[0]==="1") d=d.slice(1);
+    const good=d.length===10&&!"01".includes(d[0])&&!"01".includes(d[3]);
+    ph.setCustomValidity(good?"":"Enter a 10 digit US mobile number.");
+    if(!form.reportValidity()) return;
+    const item=getItem?getItem():"";
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    const sent=fetch(SMS_OPTIN_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({phone:d,consent:true,disclosure_key:"dfl-v1",brand:"dartyforlife",
+        source_url:location.href.split("#")[0]+"#merch"+(item?"-"+item:""),"bot-field":form.elements["bot-field"].value||""})})
+      .then(r=>{ if(r.ok){ try{ localStorage.setItem("dfl-merch-wait","1"); }catch(_){}
+          track("Lead",{content_category:"merch"}); utrack("merch-notify",{item:item||"all"}); } return r; })
+      .finally(()=>clearTimeout(timeout));
+    submitHonest(form,sent,ok.id,".merch-line, .merch-consent");
+  });
+}
+document.querySelectorAll("form[data-merch-notify]").forEach(f=>bindMerchForm(f));
+
+/* Merch waitlist pop-up (home). A card or the Notify button opens it. Built on
+   the first tap so the page carries no hidden form until someone asks for it. */
+(function(){
+  const openers=document.querySelectorAll("[data-merch]");
+  if(!openers.length||!("showModal" in document.createElement("dialog"))) return;
+  let pop=null, item="", back=null;
+  function build(){
+    pop=document.createElement("dialog");
+    pop.className="mpop"; pop.id="merchPop"; pop.setAttribute("aria-labelledby","mpopTitle");
+    pop.innerHTML=`<button type="button" class="mpop-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <img class="mpop-photo" id="mpopImg" alt="" width="1100" height="1100" hidden />
+      <div class="mpop-body"><h2 id="mpopTitle" tabindex="-1" autofocus></h2><p class="mpop-sub">Coming soon</p>
+        <form class="join-form merch-form" method="POST" id="merchForm" novalidate>
+          <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+          <div class="merch-line">
+            <input type="tel" name="phone" required maxlength="24" placeholder="Phone" aria-label="Mobile number" autocomplete="tel" inputmode="tel" />
+            <button class="btn btn-primary" type="submit">Join the waitlist</button>
+          </div>
+          <label class="merch-consent"><input type="checkbox" name="consent" required /><span>${esc(MERCH_DISCLOSURE)}</span></label>
+          <p class="list-msg" id="merchMsg" role="status" hidden>You're on the list. We will text you when it drops.</p>
+        </form></div>`;
+    document.body.appendChild(pop);
+    const form=pop.querySelector("form");
+    bindMerchForm(form,()=>item);
+    if(merchJoined()){ form.querySelectorAll(".merch-line, .merch-consent").forEach(el=>el.style.display="none"); form.querySelector(".list-msg").hidden=false; }
+    pop.addEventListener("click",e=>{ if(e.target===pop||e.target.closest("[data-close]")) pop.close(); });
+    pop.addEventListener("close",()=>{ document.documentElement.classList.remove("mpop-lock"); if(back&&back.isConnected) back.focus(); });
+  }
+  function open(btn){
+    if(!pop) build();
+    item=btn.dataset.merch||""; back=btn;
+    pop.querySelector("#mpopTitle").textContent=btn.dataset.name||"Merch";
+    const img=pop.querySelector("#mpopImg"), small=btn.querySelector("img");
+    if(small){
+      const src=small.currentSrc||small.src, key=item;
+      img.src=src; img.alt=btn.dataset.name||""; img.hidden=false;
+      img.style.background=btn.dataset.bg||"";  // the tile's own backdrop, so a shorter photo box shows no seam
+      const big=new Image();
+      big.onload=()=>{ if(item===key&&pop.open) img.src=big.src; };
+      big.src=src.replace(/\.jpg(\?.*)?$/,"-lg.jpg$1");
+    } else { img.hidden=true; img.removeAttribute("src"); }
+    document.documentElement.classList.add("mpop-lock");
+    pop.showModal(); pop.scrollTop=0;
+    utrack("merch-tap",{item:item||"button"});
+  }
+  openers.forEach(b=>b.addEventListener("click",()=>open(b)));
+})();
+
+/* Landing on #merch from another page (the menu's Merch link). The calendar above
+   it fills in after load and pushes the section down, so keep it lined up until
+   the page settles or the visitor touches the page. */
+(function(){
+  if(location.hash!=="#merch"||!("ResizeObserver" in window)) return;
+  const target=document.getElementById("merch"), main=document.querySelector("main");
+  if(!target||!main) return;
+  const ro=new ResizeObserver(()=>target.scrollIntoView({behavior:"instant",block:"start"}));
+  const stop=()=>ro.disconnect();
+  ro.observe(main);
+  ["wheel","touchstart","keydown","pointerdown"].forEach(t=>addEventListener(t,stop,{passive:true,once:true}));
+  setTimeout(stop,6000);
+})();
+
 const ambForm=document.getElementById("ambForm");
 if(ambForm){
   const ph=ambForm.elements.phone, ig=ambForm.elements.instagram;
