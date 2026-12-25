@@ -316,8 +316,9 @@ dialog.mpop::backdrop{background:#000c}
 .mpop-x{position:sticky;top:12px;z-index:2;float:right;display:grid;place-items:center;width:44px;height:44px;margin:12px 12px -56px 0;padding:0;border:0;border-radius:50%;background:#111;color:#fff;cursor:pointer}
 .mpop-x svg{width:18px;height:18px}
 /* square when the screen has room; on a short screen the box gets shorter and the whole item still shows */
-.mpop-photo{display:block;width:100%;height:auto;aspect-ratio:1;max-height:max(180px,calc(92dvh - 400px));object-fit:contain;background:#e1ded9}
-.mpop-photo[hidden]{display:none}
+.mpop-photo{position:relative;width:100%;aspect-ratio:1;max-height:max(180px,calc(92dvh - 400px));background:#e1ded9;overflow:hidden}
+.mpop-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.mpop-photo img[hidden],.mpop-photo[hidden]{display:none}
 .mpop-body{padding:22px 22px max(24px,env(safe-area-inset-bottom))}
 .mpop-photo[hidden]+.mpop-body{padding-top:30px}
 .mpop-body h2{margin:0;padding-right:48px;font:600 26px/1.1 'Inter',sans-serif;letter-spacing:-.035em}

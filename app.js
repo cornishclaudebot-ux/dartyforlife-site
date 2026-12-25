@@ -971,7 +971,7 @@ document.querySelectorAll("form[data-merch-notify]").forEach(f=>bindMerchForm(f)
     pop=document.createElement("dialog");
     pop.className="mpop"; pop.id="merchPop"; pop.setAttribute("aria-labelledby","mpopTitle");
     pop.innerHTML=`<button type="button" class="mpop-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <img class="mpop-photo" id="mpopImg" alt="" width="1100" height="1100" hidden />
+      <div class="mpop-photo" id="mpopPhoto" hidden><img id="mpopImg" alt="" /><img id="mpopImgLg" alt="" aria-hidden="true" hidden /></div>
       <div class="mpop-body"><h2 id="mpopTitle" tabindex="-1" autofocus></h2><p class="mpop-sub">Coming soon</p>
         <form class="join-form merch-form" method="POST" id="merchForm" novalidate>
           <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
@@ -987,21 +987,27 @@ document.querySelectorAll("form[data-merch-notify]").forEach(f=>bindMerchForm(f)
     bindMerchForm(form,()=>item);
     if(merchJoined()){ form.querySelectorAll(".merch-line, .merch-consent").forEach(el=>el.style.display="none"); form.querySelector(".list-msg").hidden=false; }
     pop.addEventListener("click",e=>{ if(e.target===pop||e.target.closest("[data-close]")) pop.close(); });
-    pop.addEventListener("close",()=>{ document.documentElement.classList.remove("mpop-lock"); if(back&&back.isConnected) back.focus(); });
+    pop.addEventListener("close",()=>{ document.documentElement.classList.remove("mpop-lock");
+      pop.querySelectorAll("#mpopPhoto img").forEach(im=>im.removeAttribute("src")); pop.querySelector("#mpopImgLg").hidden=true;   // the next item never opens on the last one's picture
+      if(back&&back.isConnected) back.focus(); });
   }
   function open(btn){
     if(!pop) build();
     item=btn.dataset.merch||""; back=btn;
     pop.querySelector("#mpopTitle").textContent=btn.dataset.name||"Merch";
-    const img=pop.querySelector("#mpopImg"), small=btn.querySelector("img");
+    /* Picture: the card's own tile shows at once; the sharper copy is laid over it only after
+       it has fully decoded, so the picture never blinks while it is on screen. */
+    const box=pop.querySelector("#mpopPhoto"), img=box.querySelector("#mpopImg"), lg=box.querySelector("#mpopImgLg"), small=btn.querySelector("img");
+    lg.hidden=true; lg.removeAttribute("src");
     if(small){
       const src=small.currentSrc||small.src, key=item;
-      img.src=src; img.alt=btn.dataset.name||""; img.hidden=false;
-      img.style.background=btn.dataset.bg||"";  // the tile's own backdrop, so a shorter photo box shows no seam
+      img.src=src; img.alt=btn.dataset.name||""; box.hidden=false;
+      box.style.background=btn.dataset.bg||"";  // the tile's own backdrop, so a shorter photo box shows no seam
       const big=new Image();
-      big.onload=()=>{ if(item===key&&pop.open) img.src=big.src; };
       big.src=src.replace(/\.jpg(\?.*)?$/,"-lg.jpg$1");
-    } else { img.hidden=true; img.removeAttribute("src"); }
+      (big.decode?big.decode():new Promise((ok,no)=>{ big.onload=ok; big.onerror=no; }))
+        .then(()=>{ if(item===key&&pop.open){ lg.src=big.src; lg.hidden=false; } }).catch(()=>{});
+    } else { box.hidden=true; img.removeAttribute("src"); }
     document.documentElement.classList.add("mpop-lock");
     pop.showModal(); pop.scrollTop=0;
     utrack("merch-tap",{item:item||"button"});
