@@ -8,7 +8,8 @@
 
    shop-catalog.json shape (built by the merch catalog script, never by hand):
    { "v":"20261226", "cats":["Hats", ...],
-     "items":[{ "id":"H01", "cat":"Hats", "name":"DartyBars.", "sizes":"hat",
+     "lines":["Desert Drinkers"],
+     "items":[{ "id":"H01", "cat":"Hats", "line":"" (optional, its own filter button), "name":"DartyBars.", "sizes":"hat",
                 "variants":[{ "id":"H01", "label":"Original" }, ...] }] }
    Pictures live in media/shop/items/<variant id>.jpg (tile) and <variant id>-lg.jpg (sheet). */
 'use strict';
@@ -61,7 +62,7 @@
   }
 
   const src=(id,lg)=>DIR+esc(id)+(lg?"-lg":"")+".jpg?v="+ver;
-  const shown=()=>items.filter(p=>!cat||p.cat===cat);
+  const shown=()=>items.filter(p=>!cat||p.cat===cat||p.line===cat);
   function count(){
     const done=items.filter(p=>votes[p.id]).length;
     countEl.textContent=done?`${done} of ${items.length} voted`:`${items.length} designs`;
@@ -225,14 +226,14 @@
   function fromHash(){
     if(location.hash==="#cart"){ openCart(); return; }
     const h=decodeURIComponent(location.hash.slice(1)), m=h.match(/^(i|c)=(.+)$/); if(!m) return;
-    if(m[1]==="c"){ const c=items.length&&[...new Set(items.map(p=>p.cat))].find(x=>x.toLowerCase()===m[2].toLowerCase()); if(c){ cat=c; render(); } }
+    if(m[1]==="c"){ const c=items.length&&[...new Set(items.flatMap(p=>[p.cat,p.line]).filter(Boolean))].find(x=>x.toLowerCase()===m[2].toLowerCase()); if(c){ cat=c; render(); } }
     else { const p=items.find(x=>x.id===m[2]); if(p) open(p); }
   }
 
   fetch("shop-catalog.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
     items=(j.items||[]).filter(p=>p.id&&p.name&&p.variants&&p.variants.length); ver=esc(j.v||"");
     if(!items.length) return;                    // nothing real to show: the page stays as it was
-    const cats=(j.cats||[]).filter(c=>items.some(p=>p.cat===c));
+    const cats=[...(j.lines||[]).filter(c=>items.some(p=>p.line===c)),...(j.cats||[]).filter(c=>items.some(p=>p.cat===c))];   // lines first, then types
     catsEl.innerHTML=`<button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
     intro.hidden=false; grid.hidden=false; grid.classList.add("vt-grid");
     paintWho(); render(); count(); fromHash(); flush();
