@@ -1,0 +1,85 @@
+name: Mac guard sentinel (cloud-side)
+
+# An office Mac sends a time stamp every hour into the repository variable MAC_GUARD_HEARTBEAT.
+# Nothing on that Mac can report that the Mac itself is off or asleep, so the check runs here.
+# One email when the stamp is older than 26 hours, one more when it comes back. Never a stream:
+# every message leaves a marker (a run artifact named after the stamp) and no marker is sent twice.
+on:
+  schedule:
+    - cron: "43 */2 * * *" # every two hours
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "yes = send one TEST email to prove the mail path"
+        required: false
+        default: "no"
+      pretend_heartbeat:
+        description: "ISO time to use instead of the real stamp (every message is marked TEST)"
+        required: false
+        default: ""
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the stamp and decide
+        id: decide
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STAMP: ${{ vars.MAC_GUARD_HEARTBEAT }}
+          PRETEND: ${{ github.event.inputs.pretend_heartbeat }}
+          TEST_ALERT: ${{ github.event.inputs.test_alert }}
+        run: |
+          set -u
+          mail() {
+            body=$(jq -n --arg s "$1" --arg t "$2" '{from:"DartyForLife Cloud Sentinel <rentals@apexaz.ai>", to:["dartyforlife@gmail.com"], subject:$s, text:$t}')
+            resp=$(curl -s -w "\n%{http_code}" -X POST "https://api.resend.com/emails" -H "Authorization: Bearer $RESEND_API_KEY" -H "Content-Type: application/json" -d "$body")
+            code=$(echo "$resp" | tail -1)
+            echo "resend status: $code"; echo "resend body: $(echo "$resp" | sed '$d' | head -c 300)"
+            [ "$code" = "200" ]
+          }
+          if [ "${TEST_ALERT:-no}" = "yes" ]; then
+            mail "TEST: Mac guard sentinel can reach you (ignore)" "This is a test of the cloud watcher for the Mac guard. Nothing is wrong." || exit 1
+            exit 0
+          fi
+          tag=""; pre=""; stamp="${STAMP:-}"
+          if [ -n "${PRETEND:-}" ]; then stamp="$PRETEND"; tag="-test"; pre="TEST: "; fi
+          when=$(echo "$stamp" | awk '{print $1}')
+          if [ -z "$when" ]; then echo "no stamp has ever been sent: nothing to judge"; exit 0; fi
+          age=$(python3 -c "
+          import sys, datetime
+          t = datetime.datetime.fromisoformat(sys.argv[1].replace('Z', '+00:00'))
+          print(int((datetime.datetime.now(datetime.timezone.utc) - t).total_seconds() // 3600))" "$when") || { echo "stamp unreadable: $stamp"; exit 1; }
+          key=$(echo "$when" | tr -c 'A-Za-z0-9' '-' | sed 's/-*$//')
+          names=$(gh api "repos/$REPO/actions/artifacts?per_page=100" --jq '.artifacts | map(select(.expired == false)) | sort_by(.created_at) | reverse | .[].name')
+          echo "stamp $when is $age hours old"
+          if [ "$age" -gt 26 ]; then
+            if echo "$names" | grep -qx -- "dark-$key$tag"; then echo "dark, and already reported"; exit 0; fi
+            mail "${pre}Mac guard: no sign of life for $age hours" "The Mac that runs the paper jobs last checked in at $when, $age hours ago. While it is dark nothing is booked, checked or repaired. Open it, plug it in and connect it to the internet. The hourly guard then catches the books up by itself, and you get one more message when it is back. This message is sent once per outage." || exit 1
+            echo "mark=dark-$key$tag" >> "$GITHUB_OUTPUT"
+          else
+            if [ -n "$tag" ]; then last=$(echo "$names" | grep -- '^dark-.*-test$' | head -1 || true); else last=$(echo "$names" | grep -- '^dark-' | grep -v -- '-test$' | head -1 || true); fi
+            if [ -n "$last" ] && ! echo "$names" | grep -qx -- "back-${last#dark-}"; then
+              mail "${pre}Mac guard: the Mac is back" "It checked in again at $when. The outage this closes was reported for the stamp ${last#dark-}." || exit 1
+              echo "mark=back-${last#dark-}" >> "$GITHUB_OUTPUT"
+            else
+              echo "alive"
+            fi
+          fi
+
+      - name: Write the marker
+        if: steps.decide.outputs.mark != ''
+        run: echo "${{ steps.decide.outputs.mark }} $(date -u +%FT%TZ)" > marker.txt
+
+      - uses: actions/upload-artifact@v4
+        if: steps.decide.outputs.mark != ''
+        with:
+          name: ${{ steps.decide.outputs.mark }}
+          path: marker.txt
+          retention-days: 30
