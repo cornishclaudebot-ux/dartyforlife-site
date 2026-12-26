@@ -23,7 +23,7 @@
   const SIZES={ apparel:["XS","S","M","L","XL","XXL"], swim:["XS","S","M","L","XL"], hat:["S/M","M/L","L/XL"], none:null };
   const QTY=["1","2","3","4+"];
   /* What would you pay: answers to choose from, not prices. Nothing on the store has a price yet. */
-  const PAY={ "Hats":[25,30,35,40],"T shirts":[25,30,35,40],"Long sleeves":[30,35,40,50],"Sweatshirts and hoodies":[45,55,65,75],"Collared shirts":[35,45,55,65],"Sweatpants":[40,50,60,70],"Bikini tops":[25,30,35,45],"Flags":[20,25,30,40],"Throw blankets":[40,50,60,75],"Shot skis":[75,100,125,150],"Shot glasses":[8,10,12,15] };
+  const PAY={ "Hats":[25,30,35,40],"T shirts":[25,30,35,40],"Long sleeves":[30,35,40,50],"Sweatshirts and hoodies":[45,55,65,75],"Collared shirts":[35,45,55,65],"Sweatpants":[40,50,60,70],"Bikini tops":[25,30,35,45],"Flags":[20,25,30,40],"Throw blankets":[40,50,60,75],"Shot skis":[75,100,125,150],"Shot glasses":[8,10,12,15],"Funnels":[10,15,20,25] };
   const payOpts=p=>(PAY[p.cat]||[]).map((n,i,a)=>"$"+n+(i===a.length-1?"+":""));
   const K_WHO="dfl-merch-who", K_ASK="dfl-merch-asked-2";
   const K_VOTES="dfl-merch-votes", K_QUEUE="dfl-merch-votes-q", K_SIZE="dfl-merch-size";
@@ -73,13 +73,36 @@
     const tile=grid.querySelector(`[data-tile="${CSS.escape(id)}"]`);
     if(tile) tile.dataset.voted=v===1?"yes":v===-1?"no":"";
   }
+  /* Color cubes (Aiden 2026-12-26: "three color cubes at the bottom with rounded edges ... so they can
+     click the colors and change the color of the hat"). One cube per color, on the tile and in the sheet. */
+  const tileVar={};
+  const bgOf=(p,id)=>{ const c=((p.variants.find(x=>x.id===id)||{}).b||"#f4f1ec").split(","); return esc(`linear-gradient(90deg,${c[0]} 45%,${c[1]||c[0]} 55%)`); };     // each photo's own backdrop, so no bars beside it
+  const colorOf=p=>tileVar[p.id]||(votes[p.id]||{}).variant||p.variants[0].id;
+  const paintCube=c=>!c?"#888":c.length===1?c[0]:`linear-gradient(135deg,${c.map((x,i)=>`${x} ${Math.round(100*i/c.length)}% ${Math.round(100*(i+1)/c.length)}%`).join(",")})`;
+  const cubes=(p,at,on)=>p.variants.length<2?"":`<div class="cubes" role="group" aria-label="Colors of ${esc(p.name)}">${p.variants.map(x=>`<button type="button" class="cube" data-${at}="${esc(x.id)}" aria-pressed="${x.id===on}" aria-label="${esc(x.label)}"><i style="background:${esc(paintCube(x.c))}"></i></button>`).join("")}</div>`;
+  /* Change the photo without a blink: the new one is laid on top once it is decoded, then takes over. */
+  function swapPhoto(img,url){
+    img.dataset.want=url;
+    const n=new Image(); n.src=url; n.className="swap"; n.alt="";
+    (n.decode?n.decode():Promise.resolve()).then(()=>{ if(img.dataset.want!==url||!img.isConnected) return;
+      img.parentNode.querySelectorAll(".swap").forEach(x=>x.remove()); img.after(n);
+      img.src=url; (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>requestAnimationFrame(()=>n.remove())); }).catch(()=>{ if(img.dataset.want===url) img.src=url; });
+  }
+  function setColor(p,id){
+    tileVar[p.id]=id;
+    const t=grid.querySelector(`[data-tile="${CSS.escape(p.id)}"]`);
+    if(t){ swapPhoto(t.querySelector(".rt img"),src(id)); t.querySelectorAll("[data-cube]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cube===id))); }
+    const v=votes[p.id]; if(v&&v.variant!==id){ v.variant=id; write(K_VOTES,votes); send(p.id,id,v.v,v); }   // already voted: the vote follows the color
+    try{ utrack("merch-color",{item:p.id,color:id}); }catch(_){}
+  }
+
   function render(){
     const list=shown();
     grid.innerHTML=list.map(p=>`<div class="vt" data-tile="${esc(p.id)}">
       <button type="button" class="rt" data-item="${esc(p.id)}" aria-haspopup="dialog">
-        <img src="${src(p.variants[0].id)}" alt="${esc(p.name)}, ${esc(p.cat)}" width="800" height="800" loading="lazy" decoding="async" />
-        <i class="vt-mark" aria-hidden="true">${CHECK}</i>
-        <span>${esc(p.name)}</span>${p.variants.length>1?`<span class="shop-price">${p.variants.length} colors</span>`:""}</button></div>`).join("");
+        <span class="ph"><img src="${src(colorOf(p))}" alt="${esc(p.name)}, ${esc(p.cat)}" width="800" height="800" loading="lazy" decoding="async" />
+        <i class="vt-mark" aria-hidden="true">${CHECK}</i></span>
+        <span>${esc(p.name)}</span></button>${cubes(p,"cube",colorOf(p))}</div>`).join("");
     list.forEach(p=>paint(p.id));
     catsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.cat||"")===cat)));
   }
@@ -99,22 +122,23 @@
   }
   function open(p,keep){
     cur=p; const v=votes[p.id];
-    curVar=(v&&p.variants.some(x=>x.id===v.variant))?v.variant:p.variants[0].id;
+    curVar=colorOf(p); if(!p.variants.some(x=>x.id===curVar)) curVar=p.variants[0].id;
     ans=v&&v.v===1?{size:v.size,price:v.price,qty:v.qty}:{size:read(K_SIZE,{})[p.sizes]||""};   // the size they gave last time is already picked
     try{ utrack("merch-open",{item:p.id}); }catch(_){}
     const list=shown(), i=list.findIndex(x=>x.id===p.id), next=list[(i+1)%list.length];
     sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
-      <div class="vs-stage"><img class="rs-photo vs-photo" src="${src(curVar)}" alt="${esc(p.name)}" /><img class="rs-photo vs-photo vs-sharp" id="vsSharp" alt="" hidden /></div>
-      ${p.variants.length>1?`<div class="rs-thumbs vs-thumbs">${p.variants.map(x=>`<button type="button" data-var="${esc(x.id)}" aria-pressed="${x.id===curVar}" aria-label="${esc(x.label)}"><img src="${src(x.id)}" alt="" /></button>`).join("")}</div>`:""}
-      <div class="rs-body"><h2 id="rsTitle">${esc(p.name)}</h2>
+      <div class="vs-stage" style="background:${bgOf(p,curVar)}"><img class="rs-photo vs-photo" src="${src(curVar)}" alt="${esc(p.name)}" /><img class="rs-photo vs-photo vs-sharp" id="vsSharp" alt="" hidden /></div>
+      <div class="rs-body"><h2 id="rsTitle" tabindex="-1">${esc(p.name)}</h2>
         <p class="rs-model"><span id="vsVar">${esc(varLabel(p))}</span></p>
-        <p class="rs-desc">Not for sale yet. Pick your ${SIZES[p.sizes]?"size":"amount"}, then check it if you would buy it. X it if you would not.</p>
-        ${questions(p)}</div>
+        ${cubes(p,"var",curVar)}
+        ${questions(p)}
+        <p class="rs-desc">Not for sale yet. Check it if you would buy it, X it if you would not.</p></div>
       <div class="rs-foot vs-foot"><div class="vt-row vt-row-lg" role="group" aria-label="Vote on ${esc(p.name)}">
         <button type="button" class="vt-btn vt-no" data-vote="-1" aria-pressed="false" aria-label="No, skip it">${X}</button>
         <button type="button" class="vt-btn vt-yes" data-vote="1" aria-pressed="false" aria-label="Yes, make it">${CHECK}</button></div>${list.length>1?`<button type="button" class="vs-next" data-next="${esc(next.id)}">Next</button>`:""}</div>`;
     paint(p.id); sharpen();
     if(!keep){ back=document.activeElement; document.documentElement.classList.add("rs-lock"); sheet.showModal(); }
+    sheet.querySelector("#rsTitle").focus({preventScroll:true});
     sheet.scrollTop=0;
     try{ history.replaceState(null,"","#i="+encodeURIComponent(p.id)); }catch(_){}
   }
@@ -134,8 +158,8 @@
     if(t&&cur){ curVar=t.dataset.var;
       sheet.querySelectorAll("[data-var]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));
       const base=sheet.querySelector(".vs-photo"), sharp=sheet.querySelector("#vsSharp");
-      sharp.hidden=true; base.src=src(curVar); sheet.querySelector("#vsVar").textContent=varLabel(cur); sharpen();
-      const v=votes[cur.id]; if(v){ v.variant=curVar; write(K_VOTES,votes); send(cur.id,curVar,v.v,v); }
+      sharp.hidden=true; base.src=src(curVar); sheet.querySelector(".vs-stage").style.background=bgOf(cur,curVar); sheet.querySelector("#vsVar").textContent=varLabel(cur); sharpen();
+      setColor(cur,curVar);
       return; }
     const n=e.target.closest("[data-next]");
     if(n){ const p=items.find(x=>x.id===n.dataset.next); if(p) open(p,true); }
@@ -160,7 +184,8 @@
     try{ utrack("merch-vote",{item:cur.id,vote:vote===1?"check":"x"}); }catch(_){}
     if(first){ write(K_ASK,1); openCart(); }      // the first check asks who they are, once
   });
-  grid.addEventListener("click",e=>{ const b=e.target.closest("[data-item]"); if(b){ const p=items.find(x=>x.id===b.dataset.item); if(p) open(p); } });
+  grid.addEventListener("click",e=>{ const q=e.target.closest("[data-cube]"); if(q){ const p=items.find(x=>x.id===q.closest("[data-tile]").dataset.tile); if(p) setColor(p,q.dataset.cube); return; }
+    const b=e.target.closest("[data-item]"); if(b){ const p=items.find(x=>x.id===b.dataset.item); if(p) open(p); } });
   catsEl.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
     cat=b.dataset.cat||""; render();
     try{ history.replaceState(null,"",location.pathname+location.search+(cat?"#c="+encodeURIComponent(cat):"")); }catch(_){} });
@@ -204,7 +229,7 @@
     const picks=items.filter(p=>(votes[p.id]||{}).v===1);
     cur=null;
     sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
-      <div class="rs-body vc"><h2 id="rsTitle">Cart</h2>
+      <div class="rs-body vc"><h2 id="rsTitle" tabindex="-1">Cart</h2>
         <p class="rs-model">${picks.length?`${picks.length} ${picks.length===1?"pick":"picks"}`:"Nothing in here yet"}</p>
         <p class="rs-desc">${picks.length?"Nothing is charged yet. These are the designs you checked. The ones with the most checks get made first.":"Check a design and it lands here."}</p>
         <ul class="vc-list">${picks.map(p=>{ const v=votes[p.id], x=p.variants.find(x=>x.id===v.variant)||p.variants[0];
@@ -213,6 +238,7 @@
         ${picks.length?whoForm("whoCart"):""}</div>
       ${picks.length&&!known()?"":`<div class="rs-foot"><button type="button" class="btn btn-primary" data-close>Keep looking</button></div>`}`;
     if(!sheet.open){ back=document.activeElement; document.documentElement.classList.add("rs-lock"); sheet.showModal(); }
+    sheet.querySelector("#rsTitle").focus({preventScroll:true});
     sheet.scrollTop=0;
     try{ history.replaceState(null,"","#cart"); }catch(_){}
   }
@@ -237,5 +263,5 @@
     catsEl.innerHTML=`<button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
     intro.hidden=false; grid.hidden=false; grid.classList.add("vt-grid");
     paintWho(); render(); count(); fromHash(); flush();
-  }).catch(()=>{});
+  }).catch(()=>{ intro.hidden=false; intro.querySelector("p").textContent="The store did not load. Check your signal and pull down to refresh."; const w=document.querySelector(".shop-wait"); if(w) w.hidden=true; });
 })();

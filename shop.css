@@ -35,7 +35,7 @@
 .vt[data-voted=no] .rt:hover{opacity:1}
 /* sheet */
 .vs-stage{position:relative;width:100%;aspect-ratio:1;max-height:56dvh;background:#f4f1ec}
-.vs .vs-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;padding:0;object-fit:contain;background:#f4f1ec}
+.vs .vs-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;padding:0;object-fit:contain;background:none}
 .vs .vs-sharp[hidden]{display:none}
 .vs-thumbs button{width:64px;height:64px;background:#f4f1ec}
 .vs-thumbs button[aria-pressed=true]{border-color:#f2f2ee}
@@ -65,8 +65,9 @@ body[data-glass-dock]{padding-bottom:0}
 .vc-open:focus-visible,.vc-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* name and phone on the picks */
 .vw{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-.vw input[type=text],.vw input[type=tel],.vw input[type=email]{box-sizing:border-box;width:100%;height:52px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#0d0d0d;color:#eee;font:400 16px/1 Inter,sans-serif}
-.vw input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+/* same hairline fields as the ambassador and rentals forms; 16px so iPhone never zooms in */
+.vw input[type=text],.vw input[type=tel],.vw input[type=email]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:56px;padding:0;border:0;border-bottom:1px solid #3a3a3a;border-radius:0;background:transparent;color:#eee;font:400 16px/1 Inter,sans-serif}
+.vw input:focus{outline:none;border-bottom-color:#fff}
 .vw .btn{width:100%;justify-content:center}
 .vw .btn:disabled{opacity:.5}
 .vw-fine,.vw-err{margin:0;font:400 13px/1.5 Inter,sans-serif;color:#8b8b87}
@@ -77,10 +78,42 @@ body[data-glass-dock]{padding-bottom:0}
 .vw .merch-consent input{flex:none;width:22px;height:22px;margin:0;accent-color:#f2f2ee}
 .vc:last-child{padding-bottom:26px}
 /* 2026-12-26: no X or check on the grid. A picked tile wears a small check, a skipped one dims. */
-.vt .rt{position:relative}
+
 .vt-mark{position:absolute;top:10px;right:10px;display:none;place-items:center;width:30px;height:30px;border-radius:50%;background:#2fd67b;color:#04210f}
 .vt-mark svg{width:17px;height:17px}
 .vt[data-voted=yes] .vt-mark{display:grid}
 .shop-sizes legend small{font:inherit;color:#6f6f6b;margin-left:6px}
 .vs-err{margin:12px 0 0;font:600 14px/1.4 Inter,sans-serif;color:#ff8a95}
 .vs-err[hidden]{display:none}
+
+/* color cubes, 2026-12-26. The tap area is 44px, the cube you see is smaller. */
+.ph{position:relative;display:block}
+.vt .rt .ph{font-size:0}
+.ph .swap{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;object-fit:cover}
+.cubes{display:flex;flex-wrap:wrap;margin:-6px 0 0 -7px}
+.cube{appearance:none;display:grid;place-items:center;flex:none;width:40px;height:44px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cube i{display:block;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);transition:box-shadow .18s,transform .18s}
+.cube[aria-pressed=true] i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 0 2px #090909,0 0 0 4px #f2f2ee}
+.cube:active i{transform:scale(.9)}
+.cube:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:12px}
+.rs-body .cubes{margin:10px 0 0 -7px}
+.rs-body .cube i{width:30px;height:30px;border-radius:9px}
+.rs-body .cube[aria-pressed=true] i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 0 2px #151515,0 0 0 4px #f2f2ee}
+/* iPhone pass, 2026-12-26 */
+#rsTitle:focus{outline:none}
+.shop-sizes .rq-chip{min-width:44px;box-sizing:border-box;justify-content:center}
+.vc-x{width:44px;height:44px}
+.vw-fine a{display:inline-block;padding:12px 6px;margin:-12px -6px}
+.shop-wait[hidden]{display:none}
+@media (max-width:699px){
+  body .rent-top{padding-top:104px;padding-bottom:0}
+  #shop{padding-top:6px}
+  .shop-vote p{font-size:16px;line-height:1.45}
+  .shop-cats{margin-top:18px;margin-bottom:20px}
+  .vs-stage{max-height:min(38dvh,340px)}
+  dialog.vs .rs-body{padding-top:18px}
+  dialog.vs .shop-sizes{margin-top:14px}
+  dialog.vs .shop-sizes legend{margin-bottom:9px}
+}
+@media (max-height:480px){.vs-stage{max-height:46dvh}dialog.rs{max-height:96dvh}}
+@media (max-width:760px){#shop>.wrap{padding-top:4px}}

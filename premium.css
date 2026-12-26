@@ -391,3 +391,14 @@ dialog.mpop::backdrop{background:#000c}
 .cart-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:100px;background:#2fd67b;color:#04210f;font:700 11px/20px Inter,sans-serif;text-align:center}
 .cart-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:700px){.cart-btn{width:44px;height:44px}.nav:has(.cart-btn:not([hidden])) .brand img{width:118px}.nav:has(.cart-btn:not([hidden])) .nav-tickets{padding:12px 13px!important}.nav:has(.cart-btn:not([hidden])) .nav-right{gap:8px}}
+/* 2026-12-26: finger sized targets everywhere (44px), nothing looks different */
+.brand{min-height:44px}
+.foot-brand .socials a{width:44px;height:44px}
+/* Aiden 2026-12-26: no notify button on the merch row, just "Shop all" with a line under it, flush with the Hats card */
+.merch-cta:has(.shop-all){display:block;text-align:left}
+.shop-all{display:inline-flex;align-items:center;min-height:44px;color:#f7f7f4;font:600 17px/1 Inter,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+.shop-all:hover{text-decoration-thickness:2px}
+.shop-all:focus-visible{outline:2px solid #f7f7f4;outline-offset:4px}
+/* the snap used to pull the first card past the page margin; now Hats, the heading and Shop all share one left edge */
+.merch-row{scroll-padding-inline:26px}
+@media (max-width:760px){.merch-row{scroll-padding-inline:20px}}
