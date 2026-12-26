@@ -9,3 +9,70 @@
 .shop-sizes .rq-chip:has(input:disabled){opacity:.4;text-decoration:line-through}
 .shop-sizes .rq-chip input:disabled{cursor:not-allowed}
 .rs-foot .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+
+/* Vote store (shop-vote.js). A tile is the photo, the name, then an X and a check. */
+.shop-vote{text-align:center;margin:10px auto 0;max-width:46ch}
+.shop-vote[hidden]{display:none}
+.shop-vote p{margin:0;font:400 17px/1.5 Inter,sans-serif;color:#bdbdb8}
+.shop-count{margin:10px 0 0!important;font:500 13px/1.4 Inter,sans-serif!important;color:#8b8b87!important}
+.shop-cats{display:flex;gap:8px;margin:26px -20px 30px;padding:0 20px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.shop-cats::-webkit-scrollbar{display:none}
+.shop-cats .rq-chip{flex:none;background:none;white-space:nowrap}
+.shop-cats .rq-chip[aria-pressed=true]{background:#f2f2ee;border-color:#f2f2ee;color:#111}
+.shop-cats .rq-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (min-width:900px){.shop-cats{flex-wrap:wrap;justify-content:center;margin-left:0;margin-right:0;padding:0}}
+.vt{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vt .rt img{object-fit:cover;background:#f4f1ec}
+.vt-row{display:flex;gap:10px}
+.vt-btn{appearance:none;flex:1;display:grid;place-items:center;height:46px;padding:0;border:1px solid #333;border-radius:100px;background:none;color:#bdbdb8;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.vt-btn svg{width:20px;height:20px}
+.vt-btn:hover{border-color:#777;color:#fff}
+.vt-btn:active{transform:scale(.96)}
+.vt-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vt-yes[aria-pressed=true]{background:#2fd67b;border-color:#2fd67b;color:#04210f}
+.vt-no[aria-pressed=true]{background:#ff4d5e;border-color:#ff4d5e;color:#2a0308}
+.vt[data-voted=no] .rt{opacity:.45}
+.vt[data-voted=no] .rt:hover{opacity:1}
+/* sheet */
+.vs-stage{position:relative;width:100%;aspect-ratio:1;max-height:56dvh;background:#f4f1ec}
+.vs .vs-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;padding:0;object-fit:contain;background:#f4f1ec}
+.vs .vs-sharp[hidden]{display:none}
+.vs-thumbs button{width:64px;height:64px;background:#f4f1ec}
+.vs-thumbs button[aria-pressed=true]{border-color:#f2f2ee}
+.vs-thumbs img{object-fit:cover}
+.vs-note{margin:14px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#2fd67b}
+.vs-note[hidden]{display:none}
+.vs-foot{display:flex;gap:10px;align-items:center}
+.vs-foot .vt-row{flex:1}
+.vt-row-lg .vt-btn{height:54px}
+.vt-row-lg .vt-btn svg{width:24px;height:24px}
+.vs-next{appearance:none;flex:none;height:54px;padding:0 22px;border:0;border-radius:100px;background:#f2f2ee;color:#111;font:700 15px/1 Inter,sans-serif;cursor:pointer}
+.vs-next:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.shop-wait{margin-top:64px;padding-top:40px;border-top:1px solid #222}
+/* Aiden 2026-12-26: no bottom location toggle on the store. The way out is the logo (top left) or the menu (top right). */
+body[data-glass-dock]{padding-bottom:0}
+/* cart sheet */
+.vc{padding-top:26px}
+.vc-list{list-style:none;margin:18px 0 0;padding:0}
+.vc-list li{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #2a2a2a}
+.vc-open{appearance:none;flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vc-open img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:#f4f1ec}
+.vc-open span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.vc-open b{font:600 15px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
+.vc-open small{font:400 13px/1.4 Inter,sans-serif;color:#8b8b87}
+.vc-x{appearance:none;flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #333;border-radius:50%;background:none;color:#bdbdb8;cursor:pointer}
+.vc-x svg{width:15px;height:15px}
+.vc-open:focus-visible,.vc-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* name and phone on the picks */
+.vw{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.vw input[type=text],.vw input[type=tel]{box-sizing:border-box;width:100%;height:52px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#0d0d0d;color:#eee;font:400 16px/1 Inter,sans-serif}
+.vw input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.vw .btn{width:100%;justify-content:center}
+.vw .btn:disabled{opacity:.5}
+.vw-fine,.vw-err{margin:0;font:400 13px/1.5 Inter,sans-serif;color:#8b8b87}
+.vw-fine a{color:inherit}
+.vw-err{color:#ff8a95}
+.vw-err[hidden]{display:none}
+.vw .merch-consent{margin-top:6px}
+.vw .merch-consent input{flex:none;width:22px;height:22px;margin:0;accent-color:#f2f2ee}
+.vc:last-child{padding-bottom:26px}

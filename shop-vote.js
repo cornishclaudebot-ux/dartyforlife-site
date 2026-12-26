@@ -1,0 +1,241 @@
+/* DARTYFORLIFE merch vote. Loaded on shop.html only, after app.js (uses esc, TRACK, utrack).
+
+   Every design in shop-catalog.json is shown with a check and an X. Nothing here is for
+   sale yet: a design gets made when enough people check it. A vote is remembered in the
+   browser and sent to the Command Center (/api/public/merch-votes). A check on something
+   that comes in sizes asks which size the visitor wears.
+
+   shop-catalog.json shape (built by the merch catalog script, never by hand):
+   { "v":"20261226", "cats":["Hats", ...],
+     "items":[{ "id":"H01", "cat":"Hats", "name":"DartyBars.", "sizes":"hat",
+                "variants":[{ "id":"H01", "label":"Original" }, ...] }] }
+   Pictures live in media/shop/items/<variant id>.jpg (tile) and <variant id>-lg.jpg (sheet). */
+'use strict';
+(function(){
+  const grid=document.getElementById("shopGrid"), catsEl=document.getElementById("shopCats"),
+        countEl=document.getElementById("shopCount"), intro=document.getElementById("shopVote");
+  if(!grid||!catsEl) return;
+
+  const VOTES_URL="https://social-command-center-lemon.vercel.app/api/public/merch-votes";
+  const DIR="media/shop/items/";
+  const SIZES={ apparel:["XS","S","M","L","XL","XXL"], swim:["XS","S","M","L","XL"], hat:null, none:null };
+  const K_WHO="dfl-merch-who", K_ASK="dfl-merch-asked";
+  const K_VOTES="dfl-merch-votes", K_QUEUE="dfl-merch-votes-q", K_SIZE="dfl-merch-size";
+  const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+  const read=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } };
+  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
+  let votes=read(K_VOTES,{}), queue=read(K_QUEUE,[]), items=[], cat="", ver="";
+  const vid=()=>{ try{ return TRACK.vid||""; }catch(_){ return ""; } };
+
+  /* Send one vote. A vote that cannot be delivered stays in the queue and goes out on the
+     next vote or the next visit, so a dead connection never loses it. */
+  function post(row){
+    return fetch(VOTES_URL,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(row)})
+      .then(r=>r.ok||r.status===400);   // a 400 will never succeed: drop it
+  }
+  let busy=false;
+  function flush(){
+    if(busy||!queue.length) return;
+    busy=true;
+    const row=queue[0];
+    post(row).then(done=>{ busy=false; if(done){ queue=queue.filter(q=>q!==row); write(K_QUEUE,queue); flush(); } }).catch(()=>{ busy=false; });
+  }
+  function send(item,variant,vote,size){
+    queue=queue.filter(q=>q.item!==item);
+    queue.push({item,variant,vote,size:size||"",visitor_id:vid(),source_url:location.href.split("#")[0]});
+    write(K_QUEUE,queue); flush();
+  }
+  function setVote(p,variant,vote){
+    const prev=votes[p.id]||{};
+    votes[p.id]={v:vote,variant,size:vote===1?(prev.size||""):""};
+    write(K_VOTES,votes);
+    send(p.id,variant,vote,votes[p.id].size);
+    try{ utrack("merch-vote",{item:p.id,vote:vote===1?"check":"x"}); }catch(_){}
+    paint(p.id); count(); try{ dflCart(); }catch(_){}
+  }
+  function setSize(p,size){
+    const cur=votes[p.id]; if(!cur||cur.v!==1) return;
+    cur.size=size; write(K_VOTES,votes); write(K_SIZE,{...read(K_SIZE,{}),[p.sizes]:size});
+    send(p.id,cur.variant,1,size);
+  }
+
+  const src=(id,lg)=>DIR+esc(id)+(lg?"-lg":"")+".jpg?v="+ver;
+  const shown=()=>items.filter(p=>!cat||p.cat===cat);
+  function count(){
+    const done=items.filter(p=>votes[p.id]).length;
+    countEl.textContent=done?`${done} of ${items.length} voted`:`${items.length} designs`;
+  }
+  function paint(id){
+    const v=(votes[id]||{}).v||0;
+    document.querySelectorAll(`[data-vote-for="${CSS.escape(id)}"]`).forEach(row=>{
+      row.querySelector('[data-vote="1"]').setAttribute("aria-pressed",String(v===1));
+      row.querySelector('[data-vote="-1"]').setAttribute("aria-pressed",String(v===-1));
+    });
+    const tile=grid.querySelector(`[data-tile="${CSS.escape(id)}"]`);
+    if(tile) tile.dataset.voted=v===1?"yes":v===-1?"no":"";
+  }
+  const voteRow=(p,big)=>`<div class="vt-row${big?" vt-row-lg":""}" data-vote-for="${esc(p.id)}" role="group" aria-label="Vote on ${esc(p.name)}">
+      <button type="button" class="vt-btn vt-no" data-vote="-1" aria-pressed="false" aria-label="No, skip it">${X}</button>
+      <button type="button" class="vt-btn vt-yes" data-vote="1" aria-pressed="false" aria-label="Yes, make it">${CHECK}</button></div>`;
+
+  function render(){
+    const list=shown();
+    grid.innerHTML=list.map(p=>`<div class="vt" data-tile="${esc(p.id)}">
+      <button type="button" class="rt" data-item="${esc(p.id)}" aria-haspopup="dialog">
+        <img src="${src(p.variants[0].id)}" alt="${esc(p.name)}, ${esc(p.cat)}" width="800" height="800" loading="lazy" decoding="async" />
+        <span>${esc(p.name)}</span>${p.variants.length>1?`<span class="shop-price">${p.variants.length} colors</span>`:""}</button>
+      ${voteRow(p)}</div>`).join("");
+    list.forEach(p=>paint(p.id));
+    catsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.cat||"")===cat)));
+  }
+
+  /* tap sheet: the picture, its colors, the vote, then the size */
+  const sheet=document.createElement("dialog");
+  sheet.className="rs vs"; sheet.setAttribute("aria-labelledby","rsTitle");
+  document.body.appendChild(sheet);
+  let back=null, cur=null, curVar="";
+  function sizeBlock(p){
+    const list=SIZES[p.sizes]; const v=votes[p.id];
+    if(!list||!v||v.v!==1) return "";
+    const chosen=v.size||"";
+    return `<fieldset class="shop-sizes" id="vsSizes"><legend>What size would you wear?</legend>${list.map(s=>`<label class="rq-chip"><input type="radio" name="size" value="${s}" ${s===chosen?"checked":""} /><span>${s}</span></label>`).join("")}</fieldset>
+      <p class="vs-note" id="vsNote" role="status" ${chosen?"":"hidden"}>Saved. That tells us how many of each size to make.</p>`;
+  }
+  function open(p,keep){
+    cur=p; const v=votes[p.id];
+    curVar=(v&&p.variants.some(x=>x.id===v.variant))?v.variant:p.variants[0].id;
+    const list=shown(), i=list.findIndex(x=>x.id===p.id), next=list[(i+1)%list.length];
+    sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
+      <div class="vs-stage"><img class="rs-photo vs-photo" src="${src(curVar)}" alt="${esc(p.name)}" /><img class="rs-photo vs-photo vs-sharp" id="vsSharp" alt="" hidden /></div>
+      ${p.variants.length>1?`<div class="rs-thumbs vs-thumbs">${p.variants.map(x=>`<button type="button" data-var="${esc(x.id)}" aria-pressed="${x.id===curVar}" aria-label="${esc(x.label)}"><img src="${src(x.id)}" alt="" /></button>`).join("")}</div>`:""}
+      <div class="rs-body"><h2 id="rsTitle">${esc(p.name)}</h2>
+        <p class="rs-model"><span id="vsVar">${esc(varLabel(p))}</span></p>
+        <p class="rs-desc">Not for sale yet. Check it if you would buy it, X it if you would not. The ones with the most checks get made first.</p>
+        <div id="vsSizeMount">${sizeBlock(p)}</div></div>
+      <div class="rs-foot vs-foot">${voteRow(p,true)}${list.length>1?`<button type="button" class="vs-next" data-next="${esc(next.id)}">Next</button>`:""}</div>`;
+    paint(p.id); sharpen();
+    if(!keep){ back=document.activeElement; document.documentElement.classList.add("rs-lock"); sheet.showModal(); }
+    sheet.scrollTop=0;
+    try{ history.replaceState(null,"","#i="+encodeURIComponent(p.id)); }catch(_){}
+  }
+  const varLabel=p=>{ const x=p.variants.find(x=>x.id===curVar)||p.variants[0]; return p.cat+(p.variants.length>1?", "+x.label:""); };
+  /* never swap src on a picture that is on screen: lay the sharp copy over it once decoded */
+  function sharpen(){
+    const sharp=sheet.querySelector("#vsSharp"); if(!sharp) return;
+    const want=curVar, im=new Image(); im.src=src(want,true);
+    (im.decode?im.decode():Promise.resolve()).then(()=>{ if(curVar!==want||!sharp.isConnected) return; sharp.src=im.src; sharp.hidden=false; }).catch(()=>{});
+  }
+  sheet.addEventListener("close",()=>{ document.documentElement.classList.remove("rs-lock");
+    try{ history.replaceState(null,"",location.pathname+location.search+(cat?"#c="+encodeURIComponent(cat):"")); }catch(_){}
+    if(back&&back.isConnected) back.focus(); });
+  sheet.addEventListener("click",e=>{
+    if(e.target===sheet||e.target.closest("[data-close]")){ sheet.close(); return; }
+    const t=e.target.closest("[data-var]");
+    if(t&&cur){ curVar=t.dataset.var;
+      sheet.querySelectorAll("[data-var]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));
+      const base=sheet.querySelector(".vs-photo"), sharp=sheet.querySelector("#vsSharp");
+      sharp.hidden=true; base.src=src(curVar); sheet.querySelector("#vsVar").textContent=varLabel(cur); sharpen();
+      const v=votes[cur.id]; if(v){ v.variant=curVar; write(K_VOTES,votes); send(cur.id,curVar,v.v,v.size); }
+      return; }
+    const n=e.target.closest("[data-next]");
+    if(n){ const p=items.find(x=>x.id===n.dataset.next); if(p) open(p,true); }
+  });
+  sheet.addEventListener("change",e=>{
+    if(e.target.name==="size"&&cur){ setSize(cur,e.target.value); const note=sheet.querySelector("#vsNote"); if(note) note.hidden=false; }
+  });
+
+  /* one click handler for every check and X, on the grid and in the sheet */
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-vote]"); if(!b) return;
+    const row=b.closest("[data-vote-for]"), p=items.find(x=>x.id===row.dataset.voteFor); if(!p) return;
+    const inSheet=sheet.contains(b);
+    const wasYes=(votes[p.id]||{}).v===1;
+    setVote(p,inSheet?curVar:((votes[p.id]||{}).variant||p.variants[0].id),+b.dataset.vote);
+    if(!inSheet&&!wasYes&&+b.dataset.vote===1&&!known()&&!read(K_ASK,0)&&Object.values(votes).filter(x=>x.v===1).length>=3){ write(K_ASK,1); openCart(); }
+    if(inSheet){
+      const mount=sheet.querySelector("#vsSizeMount"); mount.innerHTML=sizeBlock(p);
+      const remembered=read(K_SIZE,{})[p.sizes];
+      if(+b.dataset.vote===1&&remembered&&!votes[p.id].size){
+        const inp=mount.querySelector(`input[value="${remembered}"]`);
+        if(inp){ inp.checked=true; setSize(p,remembered); mount.querySelector("#vsNote").hidden=false; }
+      }
+    }
+  });
+  grid.addEventListener("click",e=>{ const b=e.target.closest("[data-item]"); if(b){ const p=items.find(x=>x.id===b.dataset.item); if(p) open(p); } });
+  catsEl.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    cat=b.dataset.cat||""; render();
+    try{ history.replaceState(null,"",location.pathname+location.search+(cat?"#c="+encodeURIComponent(cat):"")); }catch(_){} });
+
+  /* Who picked it. Name and phone are saved against this browser's visitor id, so every pick,
+     past and future, belongs to a person. The text box is separate and optional: only a tick
+     writes a consent record (sms-optin), and nobody is texted without one. */
+  const known=()=>!!read(K_WHO,null);
+  const whoForm=id=>known()?`<p class="vs-note">Your picks are saved under ${esc(read(K_WHO,{}).name||"your name")}.</p>`:`<form class="vw" id="${id}" novalidate>
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <input type="text" name="name" required maxlength="80" placeholder="Name" aria-label="Name" autocomplete="name" />
+      <input type="tel" name="phone" required maxlength="24" placeholder="Phone" aria-label="Mobile number" autocomplete="tel" inputmode="tel" />
+      <label class="merch-consent"><input type="checkbox" name="consent" /><span>${esc(MERCH_DISCLOSURE)}</span></label>
+      <button type="submit" class="btn btn-primary">Save my picks</button>
+      <p class="vw-fine">We use this to match your picks to you. Tick the box if you want a text when they drop. <a href="privacy.html">Privacy</a></p>
+      <p class="vw-err" role="alert" hidden></p></form>`;
+  document.addEventListener("input",e=>{ if(e.target.closest(".vw")) e.target.setCustomValidity(""); });
+  document.addEventListener("submit",e=>{
+    const f=e.target.closest(".vw"); if(!f) return; e.preventDefault();
+    const n=f.elements.name, ph=f.elements.phone, er=f.querySelector(".vw-err"), b=f.querySelector("button");
+    let d=ph.value.replace(/\D/g,""); if(d.length===11&&d[0]==="1") d=d.slice(1);
+    n.setCustomValidity(n.value.trim()?"":"Enter your name.");
+    ph.setCustomValidity(d.length===10&&!"01".includes(d[0])&&!"01".includes(d[3])?"":"Enter a 10 digit US mobile number.");
+    if(!f.reportValidity()) return;
+    const name=n.value.trim(), yes=f.elements.consent.checked, bot=f.elements["bot-field"].value;
+    const go=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{ if(!r.ok) throw 0; });
+    b.disabled=true; er.hidden=true;
+    go(VOTES_URL,{who:{name,phone:d},visitor_id:vid(),"bot-field":bot})
+      .then(()=>yes?go(SMS_OPTIN_URL,{phone:d,name,consent:true,disclosure_key:"dfl-v1",brand:"dartyforlife",source_url:location.href.split("#")[0]+"#merch-picks","bot-field":bot}):null)
+      .then(()=>{ write(K_WHO,{name}); if(yes){ try{ localStorage.setItem("dfl-merch-wait","1"); }catch(_){} } try{ track("Lead",{content_category:"merch"}); utrack("merch-who",{texts:yes?"yes":"no"}); }catch(_){}
+        paintWho(); if(sheet.contains(f)) openCart(); })
+      .catch(()=>{ b.disabled=false; er.hidden=false; er.textContent="That did not save. Check your signal and try again."; });
+  });
+  function paintWho(){ const m=document.getElementById("shopWho"); if(m) m.innerHTML=whoForm("whoPage"); }
+
+  /* Cart: everything the visitor checked. Nothing is charged; it is the list we text them about. */
+  function openCart(){
+    const picks=items.filter(p=>(votes[p.id]||{}).v===1);
+    cur=null;
+    sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
+      <div class="rs-body vc"><h2 id="rsTitle">Cart</h2>
+        <p class="rs-model">${picks.length?`${picks.length} ${picks.length===1?"pick":"picks"}`:"Nothing in here yet"}</p>
+        <p class="rs-desc">${picks.length?"Nothing is charged yet. These are the designs you checked. The ones with the most checks get made first.":"Check a design and it lands here."}</p>
+        <ul class="vc-list">${picks.map(p=>{ const v=votes[p.id], x=p.variants.find(x=>x.id===v.variant)||p.variants[0];
+          return `<li data-pick="${esc(p.id)}"><button type="button" class="vc-open" data-cart-item="${esc(p.id)}"><img src="${src(x.id)}" alt="" /><span><b>${esc(p.name)}</b><small>${esc(p.cat)}${p.variants.length>1?", "+esc(x.label):""}${v.size?", size "+esc(v.size):(SIZES[p.sizes]?", size not picked":"")}</small></span></button>
+            <button type="button" class="vc-x" data-cart-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${X}</button></li>`; }).join("")}</ul>
+        ${picks.length?whoForm("whoCart"):""}</div>
+      ${picks.length&&!known()?"":`<div class="rs-foot"><button type="button" class="btn btn-primary" data-close>Keep looking</button></div>`}`;
+    if(!sheet.open){ back=document.activeElement; document.documentElement.classList.add("rs-lock"); sheet.showModal(); }
+    sheet.scrollTop=0;
+    try{ history.replaceState(null,"","#cart"); }catch(_){}
+  }
+  sheet.addEventListener("click",e=>{
+    const o=e.target.closest("[data-cart-item]"), r=e.target.closest("[data-cart-remove]");
+    if(o){ const p=items.find(x=>x.id===o.dataset.cartItem); if(p) open(p,true); }
+    else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p){ delete votes[p.id]; write(K_VOTES,votes); send(p.id,p.variants[0].id,0,""); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
+  });
+  document.addEventListener("click",e=>{ const c=e.target.closest("#cartBtn"); if(c&&items.length){ e.preventDefault(); openCart(); } });
+
+  function fromHash(){
+    if(location.hash==="#cart"){ openCart(); return; }
+    const h=decodeURIComponent(location.hash.slice(1)), m=h.match(/^(i|c)=(.+)$/); if(!m) return;
+    if(m[1]==="c"){ const c=items.length&&[...new Set(items.map(p=>p.cat))].find(x=>x.toLowerCase()===m[2].toLowerCase()); if(c){ cat=c; render(); } }
+    else { const p=items.find(x=>x.id===m[2]); if(p) open(p); }
+  }
+
+  fetch("shop-catalog.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+    items=(j.items||[]).filter(p=>p.id&&p.name&&p.variants&&p.variants.length); ver=esc(j.v||"");
+    if(!items.length) return;                    // nothing real to show: the page stays as it was
+    const cats=(j.cats||[]).filter(c=>items.some(p=>p.cat===c));
+    catsEl.innerHTML=`<button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
+    intro.hidden=false; grid.hidden=false; grid.classList.add("vt-grid");
+    paintWho(); render(); count(); fromHash(); flush();
+  }).catch(()=>{});
+})();

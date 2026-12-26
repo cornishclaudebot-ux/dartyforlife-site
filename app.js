@@ -311,13 +311,14 @@ function buildNav(){
     <a href="index.html" class="brand" aria-label="DartyForLife home"><img src="media/brand/logo_real_h.png" alt="DartyForLife" width="430" height="40"></a>
     <div class="nav-links"><a href="index.html#upcoming">Events</a><a href="rentals.html"${current('rentals.html')}>Rentals</a></div>
     <div class="nav-right"><a class="btn btn-primary btn-sm nav-tickets" href="index.html#upcoming">Tickets</a>
+      <a class="cart-btn" id="cartBtn" href="shop.html#cart" aria-label="Cart" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span class="cart-n" id="cartN"></span></a>
       <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button></div>
   </nav></header>
   <dialog class="mobile-menu" id="mobileMenu" aria-label="Site navigation">
     <div class="menu-top"><a href="index.html" aria-label="DartyForLife home">DartyForLife</a></div>
     <nav class="menu-links" aria-label="Explore DartyForLife">
       <a href="index.html#upcoming">All events</a>
-      <a href="index.html#merch">Merch</a>
+      <a href="shop.html">Merch</a>
       <a href="majors.html"${current('majors.html')}>Headliners</a>
       <a href="bars.html"${current('bars.html')}>Glendale</a>
       <a href="tempe.html"${current('tempe.html')}>Tempe</a>
@@ -689,6 +690,19 @@ const header=document.getElementById("header");
 if(header) addEventListener("scroll",()=>header.classList.toggle("scrolled",scrollY>40),{passive:true});
 
 const ham=document.getElementById("hamburger"),mm=document.getElementById("mobileMenu");
+/* Cart (Aiden 2026-12-26): the bag in the header shows only when the visitor has checked
+   something in the store, and then on every page. The picks live in the browser
+   (dfl-merch-votes, written by shop-vote.js); a check is a pick, an X is not. */
+function dflCart(){
+  const b=document.getElementById("cartBtn"); if(!b) return 0;
+  let n=0; try{ const v=JSON.parse(localStorage.getItem("dfl-merch-votes"))||{}; n=Object.values(v).filter(x=>x&&x.v===1).length; }catch(_){}
+  b.hidden=!n; document.getElementById("cartN").textContent=n||"";
+  b.setAttribute("aria-label",n?`Cart, ${n} ${n===1?"pick":"picks"}`:"Cart");
+  return n;
+}
+dflCart();
+window.addEventListener("storage",e=>{ if(e.key==="dfl-merch-votes") dflCart(); });
+window.addEventListener("pageshow",dflCart);
 if(ham&&mm){
   let scrollStyle="";
   ham.addEventListener("click",()=>{
