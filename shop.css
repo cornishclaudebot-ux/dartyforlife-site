@@ -65,7 +65,7 @@ body[data-glass-dock]{padding-bottom:0}
 .vc-open:focus-visible,.vc-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* name and phone on the picks */
 .vw{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-.vw input[type=text],.vw input[type=tel]{box-sizing:border-box;width:100%;height:52px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#0d0d0d;color:#eee;font:400 16px/1 Inter,sans-serif}
+.vw input[type=text],.vw input[type=tel],.vw input[type=email]{box-sizing:border-box;width:100%;height:52px;padding:0 16px;border:1px solid #333;border-radius:14px;background:#0d0d0d;color:#eee;font:400 16px/1 Inter,sans-serif}
 .vw input:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .vw .btn{width:100%;justify-content:center}
 .vw .btn:disabled{opacity:.5}
@@ -76,3 +76,11 @@ body[data-glass-dock]{padding-bottom:0}
 .vw .merch-consent{margin-top:6px}
 .vw .merch-consent input{flex:none;width:22px;height:22px;margin:0;accent-color:#f2f2ee}
 .vc:last-child{padding-bottom:26px}
+/* 2026-12-26: no X or check on the grid. A picked tile wears a small check, a skipped one dims. */
+.vt .rt{position:relative}
+.vt-mark{position:absolute;top:10px;right:10px;display:none;place-items:center;width:30px;height:30px;border-radius:50%;background:#2fd67b;color:#04210f}
+.vt-mark svg{width:17px;height:17px}
+.vt[data-voted=yes] .vt-mark{display:grid}
+.shop-sizes legend small{font:inherit;color:#6f6f6b;margin-left:6px}
+.vs-err{margin:12px 0 0;font:600 14px/1.4 Inter,sans-serif;color:#ff8a95}
+.vs-err[hidden]{display:none}
