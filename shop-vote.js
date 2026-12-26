@@ -33,6 +33,8 @@
   const read=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } };
   const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
   let votes=read(K_VOTES,{}), queue=read(K_QUEUE,[]), items=[], cat="", ver="";
+  const validPair=(item,variant)=>items.some(p=>p.id===item&&p.variants.some(x=>x.id===variant));
+  const saved=id=>validPair(id,votes[id]?.variant)?votes[id]:undefined;
   const vid=()=>{ try{ return TRACK.vid||""; }catch(_){ return ""; } };
 
   /* Send one vote. A vote that cannot be delivered stays in the queue and goes out on the
@@ -44,17 +46,22 @@
   let busy=false;
   function flush(){
     if(busy||!queue.length) return;
+    // Leave retired or unrecognized picks in storage. Never replay them as a new design.
+    const row=queue.find(q=>q&&validPair(q.item,q.variant));
+    if(!row) return;
     busy=true;
-    const row=queue[0];
     post(row).then(done=>{ busy=false; if(done){ queue=queue.filter(q=>q!==row); write(K_QUEUE,queue); flush(); } }).catch(()=>{ busy=false; });
   }
   function send(item,variant,vote,o){
     o=o||{};
-    queue=queue.filter(q=>q.item!==item);
+    queue=queue.filter(q=>!q||q.item!==item||!validPair(q.item,q.variant));
     queue.push({item,variant,vote,size:o.size||"",price:o.price||"",qty:o.qty||"",visitor_id:vid(),source_url:location.href.split("#")[0]});
     write(K_QUEUE,queue); flush();
   }
   function setVote(p,variant,vote,o){
+    if(!validPair(p.id,variant)) return;
+    if(vote===1&&o.size) write(K_SIZE,{...read(K_SIZE,{}),[p.sizes]:o.size});
+    tileVar[p.id]=variant;
     votes[p.id]=vote===1?{v:1,variant,size:o.size||"",price:o.price||"",qty:o.qty||""}:{v:-1,variant};
     write(K_VOTES,votes);
     send(p.id,variant,vote,votes[p.id]);
@@ -64,20 +71,33 @@
   const src=(id,lg)=>DIR+esc(id)+(lg?"-lg":"")+".jpg?v="+ver;
   const shown=()=>items.filter(p=>!cat||p.cat===cat||p.line===cat);
   function count(){
-    const done=items.filter(p=>votes[p.id]).length;
+    const done=items.filter(p=>saved(p.id)).length;
     countEl.textContent=done?`${done} of ${items.length} voted`:`${items.length} designs`;
   }
   function paint(id){
-    const v=(votes[id]||{}).v||0;
-    if(cur&&cur.id===id) sheet.querySelectorAll("[data-vote]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.vote===v)));
+    const pick=saved(id), v=pick?.v||0;
+    const selected=pick && pick.variant===curVar && (v!==1 || ["size","price","qty"].every(k=>(pick[k]||"")===(ans[k]||"")));
+    if(cur&&cur.id===id) sheet.querySelectorAll("[data-vote]").forEach(b=>b.setAttribute("aria-pressed",String(!!selected&&+b.dataset.vote===v)));
+    if(cur&&cur.id===id){
+      const yes=sheet.querySelector('[data-vote="1"]');
+      if(yes){
+        const pending=v===1&&!selected;
+        const label=pending?"Save":"";
+        if(yes.dataset.action!==label){
+          yes.dataset.action=label;
+          yes.innerHTML=pending?'<span>Save</span>':CHECK;
+          yes.setAttribute("aria-label",pending?"Save changes to this pick":"Yes, make it");
+        }
+      }
+    }
     const tile=grid.querySelector(`[data-tile="${CSS.escape(id)}"]`);
-    if(tile) tile.dataset.voted=v===1?"yes":v===-1?"no":"";
+    if(tile) tile.dataset.voted=!pick||(tileVar[id]&&pick.variant!==tileVar[id])?"":v===1?"yes":"no";
   }
   /* Color cubes (Aiden 2026-12-26: "three color cubes at the bottom with rounded edges ... so they can
      click the colors and change the color of the hat"). One cube per color, on the tile and in the sheet. */
   const tileVar={};
   const bgOf=(p,id)=>{ const c=((p.variants.find(x=>x.id===id)||{}).b||"#f4f1ec").split(","); return esc(`linear-gradient(90deg,${c[0]} 45%,${c[1]||c[0]} 55%)`); };     // each photo's own backdrop, so no bars beside it
-  const colorOf=p=>tileVar[p.id]||(votes[p.id]||{}).variant||p.variants[0].id;
+  const colorOf=p=>tileVar[p.id]||saved(p.id)?.variant||p.variants[0].id;
   const paintCube=c=>!c?"#888":c.length===1?c[0]:`linear-gradient(135deg,${c.map((x,i)=>`${x} ${Math.round(100*i/c.length)}% ${Math.round(100*(i+1)/c.length)}%`).join(",")})`;
   const cubes=(p,at,on)=>p.variants.length<2?"":`<div class="cubes" role="group" aria-label="Colors of ${esc(p.name)}">${p.variants.map(x=>`<button type="button" class="cube" data-${at}="${esc(x.id)}" aria-pressed="${x.id===on}" aria-label="${esc(x.label)}"><i style="background:${esc(paintCube(x.c))}"></i></button>`).join("")}</div>`;
   /* Change the photo without a blink: the new one is laid on top once it is decoded, then takes over. */
@@ -92,7 +112,7 @@
     tileVar[p.id]=id;
     const t=grid.querySelector(`[data-tile="${CSS.escape(p.id)}"]`);
     if(t){ swapPhoto(t.querySelector(".rt img"),src(id)); t.querySelectorAll("[data-cube]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cube===id))); }
-    const v=votes[p.id]; if(v&&v.variant!==id){ v.variant=id; write(K_VOTES,votes); send(p.id,id,v.v,v); }   // already voted: the vote follows the color
+    paint(p.id);   // Browsing never replaces a confirmed vote.
     try{ utrack("merch-color",{item:p.id,color:id}); }catch(_){}
   }
 
@@ -121,7 +141,7 @@
       +(pay.length?chips("price","What would you pay? <small>Optional</small>",pay,ans.price):"");
   }
   function open(p,keep){
-    cur=p; const v=votes[p.id];
+    cur=p; const v=saved(p.id);
     curVar=colorOf(p); if(!p.variants.some(x=>x.id===curVar)) curVar=p.variants[0].id;
     ans=v&&v.v===1?{size:v.size,price:v.price,qty:v.qty}:{size:read(K_SIZE,{})[p.sizes]||""};   // the size they gave last time is already picked
     try{ utrack("merch-open",{item:p.id}); }catch(_){}
@@ -167,9 +187,14 @@
   sheet.addEventListener("change",e=>{
     const k=e.target.name; if(!cur||!["size","qty","price"].includes(k)) return;
     ans[k]=e.target.value;
-    if(k==="size") write(K_SIZE,{...read(K_SIZE,{}),[cur.sizes]:ans.size});
     if(k===need(cur)) sheet.querySelector("#vsErr").hidden=true;
-    if((votes[cur.id]||{}).v===1) setVote(cur,curVar,1,ans);      // already checked: the new answer replaces the old one
+    // A price added to an otherwise unchanged, confirmed pick is an explicit answer.
+    // Never commit a preview color or a pending size or quantity edit this way.
+    const prior=saved(cur.id);
+    if(k==="price"&&prior?.v===1&&prior.variant===curVar&&
+       (prior.size||"")===(ans.size||"")&&(prior.qty||"")===(ans.qty||"")&&prior.price!==ans.price){
+      setVote(cur,curVar,1,ans);
+    }else paint(cur.id);
   });
   sheet.addEventListener("click",e=>{
     const b=e.target.closest("[data-vote]"); if(!b||!cur) return;
@@ -226,7 +251,7 @@
 
   /* Cart: everything the visitor checked. Nothing is charged; it is the list we text them about. */
   function openCart(){
-    const picks=items.filter(p=>(votes[p.id]||{}).v===1);
+    const picks=items.filter(p=>saved(p.id)?.v===1);
     cur=null;
     sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
       <div class="rs-body vc"><h2 id="rsTitle" tabindex="-1">Cart</h2>
@@ -244,8 +269,8 @@
   }
   sheet.addEventListener("click",e=>{
     const o=e.target.closest("[data-cart-item]"), r=e.target.closest("[data-cart-remove]");
-    if(o){ const p=items.find(x=>x.id===o.dataset.cartItem); if(p) open(p,true); }
-    else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p){ delete votes[p.id]; write(K_VOTES,votes); send(p.id,p.variants[0].id,0); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
+    if(o){ const p=items.find(x=>x.id===o.dataset.cartItem); if(p&&saved(p.id)){ setColor(p,saved(p.id).variant); open(p,true); } }
+    else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p&&saved(p.id)){ const id=saved(p.id).variant; delete votes[p.id]; write(K_VOTES,votes); send(p.id,id,0); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
   });
   document.addEventListener("click",e=>{ const c=e.target.closest("#cartBtn"); if(c&&items.length){ e.preventDefault(); openCart(); } });
 
@@ -253,7 +278,7 @@
     if(location.hash==="#cart"){ openCart(); return; }
     const h=decodeURIComponent(location.hash.slice(1)), m=h.match(/^(i|c)=(.+)$/); if(!m) return;
     if(m[1]==="c"){ const c=items.length&&[...new Set(items.flatMap(p=>[p.cat,p.line]).filter(Boolean))].find(x=>x.toLowerCase()===m[2].toLowerCase()); if(c){ cat=c; render(); } }
-    else { const p=items.find(x=>x.id===m[2]); if(p) open(p); }
+    else { const p=items.find(x=>x.id===m[2]||x.legacyId===m[2]); if(p) open(p); }
   }
 
   fetch("shop-catalog.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
@@ -262,6 +287,7 @@
     const cats=[...(j.lines||[]).filter(c=>items.some(p=>p.line===c)),...(j.cats||[]).filter(c=>items.some(p=>p.cat===c))];   // lines first, then types
     catsEl.innerHTML=`<button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
     intro.hidden=false; grid.hidden=false; grid.classList.add("vt-grid");
+    if(typeof dflUseCatalog==="function") dflUseCatalog(items);
     paintWho(); render(); count(); fromHash(); flush();
   }).catch(()=>{ intro.hidden=false; intro.querySelector("p").textContent="The store did not load. Check your signal and pull down to refresh."; const w=document.querySelector(".shop-wait"); if(w) w.hidden=true; });
 })();

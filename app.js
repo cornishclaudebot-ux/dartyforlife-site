@@ -693,9 +693,22 @@ const ham=document.getElementById("hamburger"),mm=document.getElementById("mobil
 /* Cart (Aiden 2026-12-26): the bag in the header shows only when the visitor has checked
    something in the store, and then on every page. The picks live in the browser
    (dfl-merch-votes, written by shop-vote.js); a check is a pick, an X is not. */
+// Only picks with a current design AND color belong in the bag. Keep old records intact.
+let dflActiveMerch=null, dflLoadingMerch=false;
+function dflUseCatalog(items){
+  dflActiveMerch=new Map(items.map(p=>[p.id,new Set(p.variants.map(x=>x.id))]));
+  dflCart();
+}
 function dflCart(){
   const b=document.getElementById("cartBtn"); if(!b) return 0;
-  let n=0; try{ const v=JSON.parse(localStorage.getItem("dfl-merch-votes"))||{}; n=Object.values(v).filter(x=>x&&x.v===1).length; }catch(_){}
+  let n=0; try{ const v=JSON.parse(localStorage.getItem("dfl-merch-votes"))||{}; const picks=Object.entries(v).filter(([,x])=>x&&x.v===1);
+    if(picks.length && !dflActiveMerch && !dflLoadingMerch && !document.getElementById("shopGrid")){
+      dflLoadingMerch=true;
+      fetch("shop-catalog.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+        if(j.items?.length && !dflActiveMerch) dflUseCatalog(j.items);
+      }).catch(()=>{}).finally(()=>{ dflLoadingMerch=false; });
+    }
+    if(dflActiveMerch) n=picks.filter(([id,x])=>dflActiveMerch.get(id)?.has(x.variant)).length; }catch(_){}
   b.hidden=!n; document.getElementById("cartN").textContent=n||"";
   b.setAttribute("aria-label",n?`Cart, ${n} ${n===1?"pick":"picks"}`:"Cart");
   return n;
