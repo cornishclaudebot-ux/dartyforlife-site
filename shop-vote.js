@@ -28,6 +28,7 @@
   const K_WHO="dfl-merch-who", K_ASK="dfl-merch-asked-2";
   const K_VOTES="dfl-merch-votes", K_QUEUE="dfl-merch-votes-q", K_SIZE="dfl-merch-size";
   const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
   /* mem keeps the visit working when the browser blocks storage */
@@ -147,7 +148,8 @@
   /* Color cubes (Aiden 2026-12-26: "three color cubes at the bottom with rounded edges ... so they can
      click the colors and change the color of the hat"). One cube per color, on the tile and in the sheet. */
   const tileVar={};
-  const bgOf=(p,id)=>{ const c=((p.variants.find(x=>x.id===id)||{}).b||"#f4f1ec").split(","); return esc(`linear-gradient(90deg,${c[0]} 45%,${c[1]||c[0]} 55%)`); };     // each photo's own backdrop, so no bars beside it
+  const bgOf=(p,id)=>backdrop((p.variants.find(x=>x.id===id)||{}).b);
+  const backdrop=b=>{ const c=(b||"#f4f1ec").split(","); return esc(`linear-gradient(90deg,${c[0]} 45%,${c[1]||c[0]} 55%)`); };     // each photo's own backdrop, so no bars beside it
   const colorOf=p=>tileVar[p.id]||saved(p.id)?.variant||p.variants[0].id;
   const paintCube=c=>!c?"#888":c.length===1?c[0]:`linear-gradient(135deg,${c.map((x,i)=>`${x} ${Math.round(100*i/c.length)}% ${Math.round(100*(i+1)/c.length)}%`).join(",")})`;
   const cubes=(p,at,on)=>p.variants.length<2?"":`<div class="cubes" role="group" aria-label="Colors of ${esc(p.name)}">${p.variants.map(x=>`<button type="button" class="cube" data-${at}="${esc(x.id)}" aria-pressed="${x.id===on}" aria-label="${esc(x.label)}"><i style="background:${esc(paintCube(x.c))}"></i></button>`).join("")}</div>`;
@@ -191,6 +193,23 @@
       +`<p class="vs-err" id="vsErr" role="alert" hidden></p>`
       +(pay.length?chips("price","What would you pay? <small>Optional</small>",pay,ans.price):"");
   }
+  /* Extra photos (Aiden 2026-12-26: "make sure that they have all the model photos"). An item with
+     photos:[{ "t":"Back, on a model", "b":"left,right backdrop", "fill":1 (close ups) }, ...] swipes through <item id>-m1.jpg, -m2.jpg and so on after its own picture. */
+  function gallery(p,first){
+    const list=p.photos||[]; if(!list.length) return first;
+    return `<div class="vs-track" tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}"><div class="vs-slide">${first}</div>${list.map((t,i)=>`<div class="vs-slide" style="background:${backdrop(t.b)}"><img class="rs-photo vs-photo${t.fill?" vs-fill":""}" src="${src(p.id+"-m"+(i+1))}" alt="${esc(p.name)}. ${esc(t.t)}" decoding="async" /></div>`).join("")}</div>
+      <button type="button" class="vs-arrow vs-prev" data-slide="-1" aria-label="Previous photo" hidden>${ARROW}</button><button type="button" class="vs-arrow" data-slide="1" aria-label="Next photo">${ARROW}</button>
+      <span class="vs-at" id="vsAt" aria-live="polite">1 of ${list.length+1}</span>`;
+  }
+  sheet.addEventListener("scroll",e=>{ const t=e.target; if(!t.classList||!t.classList.contains("vs-track")) return;
+    const n=t.children.length, i=Math.min(n-1,Math.max(0,Math.round(t.scrollLeft/t.clientWidth))), at=sheet.querySelector("#vsAt"), text=`${i+1} of ${n}`;
+    if(at.textContent===text) return; at.textContent=text;
+    const prev=sheet.querySelector("[data-slide='-1']"), next=sheet.querySelector("[data-slide='1']"), on=document.activeElement;
+    prev.hidden=false; next.hidden=false;                        // hand focus over before an arrow goes away at either end
+    if(i===0&&on===prev) next.focus({preventScroll:true}); if(i===n-1&&on===next) prev.focus({preventScroll:true});
+    prev.hidden=i===0; next.hidden=i===n-1; },true);
+  sheet.addEventListener("click",e=>{ const b=e.target.closest("[data-slide]"); if(!b) return;
+    const t=sheet.querySelector(".vs-track"); t.scrollBy({left:+b.dataset.slide*t.clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); });
   function open(p,keep){
     cur=p; const v=saved(p.id);
     curVar=colorOf(p); if(!p.variants.some(x=>x.id===curVar)) curVar=p.variants[0].id;
@@ -199,7 +218,7 @@
     const list=shown(), i=list.findIndex(x=>x.id===p.id), after=[...list.slice(i+1),...list.slice(0,i)],
       next=after.find(x=>!answered(x))||items.find(x=>x.id!==p.id&&!answered(x))||after[0];   // the next one they have not answered
     sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
-      <div class="vs-stage" style="background:${bgOf(p,curVar)}"><img class="rs-photo vs-photo" src="${src(curVar)}" alt="${esc(p.name)}" /><img class="rs-photo vs-photo vs-sharp" id="vsSharp" alt="" hidden /></div>
+      <div class="vs-stage" style="background:${bgOf(p,curVar)}">${gallery(p,`<img class="rs-photo vs-photo" src="${src(curVar)}" alt="${esc(p.name)}" /><img class="rs-photo vs-photo vs-sharp" id="vsSharp" alt="" hidden />`)}</div>
       <div class="rs-body"><h2 id="rsTitle" tabindex="-1">${esc(p.name)}</h2>
         <p class="rs-model"><span id="vsVar">${esc(varLabel(p))}</span></p>
         ${cubes(p,"var",curVar)}
