@@ -464,7 +464,13 @@ function renderGrids(){
     const label=want==="bar"?"Glendale":want==="tempe"?"Tempe":want==="scottsdale"?"Scottsdale":"DartyForLife";
     const btnClass=document.body.classList.contains("theme-bars")?"btn btn-bars"
       :document.body.classList.contains("theme-tempe")?"btn btn-asu":"btn btn-primary";
+    /* An empty Tempe or Scottsdale calendar is where Google visitors land, so
+       under the honest note show the next real nights anywhere, never a dead end. */
+    const near=(!list.length&&(want==="tempe"||want==="scottsdale"))
+      ?EVENTS.filter(isUpcoming).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(0,3):[];
     grid.innerHTML=list.length?list.map(eventCard).join("")
+      :near.length?`<div class="empty-note"><p style="margin:0 0 16px">No ${label} date on the calendar right now. Here are our next nights around Phoenix.</p>
+         <button class="${btnClass}" data-notify="${label}">Get notified</button></div>`+near.map(eventCard).join("")
       :`<div class="empty-note"><p style="margin:0 0 16px">Nothing on the calendar yet.</p>
          <button class="${btnClass}" data-notify="${label}">Get notified</button>${want!=="all"?`<a class="empty-alternative" href="index.html#upcoming">Explore upcoming events ${IC.arrow}</a>`:""}</div>`;
     observeReveals();
