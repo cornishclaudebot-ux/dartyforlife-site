@@ -30,8 +30,10 @@
   const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
-  const read=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } };
-  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
+  /* mem keeps the visit working when the browser blocks storage */
+  const mem={};
+  const read=(k,d)=>{ if(k in mem) return mem[k]==null?d:mem[k]; try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } };
+  const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); delete mem[k]; }catch(_){ mem[k]=v; } };
   let votes=read(K_VOTES,{}), queue=read(K_QUEUE,[]), items=[], cat="", ver="";
   const validPair=(item,variant)=>items.some(p=>p.id===item&&p.variants.some(x=>x.id===variant));
   const saved=id=>validPair(id,votes[id]?.variant)?votes[id]:undefined;
@@ -46,6 +48,7 @@
   const answered=p=>!!saved(p.id)||doneIds.has(p.id);
   const left=()=>items.filter(p=>!answered(p)).length;
   const won=()=>!!read(K_OFFER,0);
+  function setDone(ids){ doneIds=new Set(ids); write(K_DONE,[...doneIds]); }
   function addDone(ids){ (ids||[]).forEach(i=>doneIds.add(i)); write(K_DONE,[...doneIds]); }
   function offerText(){
     const n=left();
@@ -67,7 +70,7 @@
   function finish(){
     if(finishing||won()||!known()||!items.length||left()||queue.some(q=>q&&validPair(q.item,q.variant))) return;
     finishing=true;
-    ask({finish:true}).then(j=>{ finishing=false; if(j.unlocked){ write(K_OFFER,1); try{ utrack("merch-offer",{}); }catch(_){} } paintOffer(); }).catch(()=>{ finishing=false; });
+    ask({finish:true}).then(j=>{ finishing=false; if(!j.unlocked&&j.done){ setDone(j.done); Object.keys(votes).forEach(i=>{ if(!doneIds.has(i)) delete votes[i]; }); write(K_VOTES,votes); render(); count(); } if(j.unlocked){ write(K_OFFER,1); try{ utrack("merch-offer",{}); }catch(_){} } paintOffer(); }).catch(()=>{ finishing=false; });
   }
   const ask=b=>fetch(VOTES_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...b,visitor_id:vid()})}).then(r=>r.ok?r.json():Promise.reject());
   /* Somebody who already gave a name is never asked again, even when the browser forgot it. */
@@ -75,10 +78,13 @@
     const w=read(K_WHO,null);
     if(w&&!w.vid&&vid()) write(K_WHO,{...w,vid:vid()});
     if(!vid()) return;
-    ask({hello:true}).then(j=>{ if(!j.known) return;
+    const had=JSON.stringify(read(K_WHO,null));
+    ask({hello:true}).then(j=>{
+      /* a name kept by the first version of this page but never registered: ask again, once */
+      if(!j.known){ if(w&&JSON.stringify(read(K_WHO,null))===had){ write(K_WHO,null); paintWho(); count(); } return; }
       if(!known()) write(K_WHO,{name:j.name,vid:vid()});
       addDone(j.done); if(j.unlocked) write(K_OFFER,1);
-      paintWho(); count(); finish(); }).catch(()=>{});
+      paintWho(); if(sheet.open&&sheet.querySelector(".vw")) openCart(); count(); finish(); }).catch(()=>{});
   }
 
   /* Send one vote. A vote that cannot be delivered stays in the queue and goes out on the
@@ -289,9 +295,15 @@
     b.disabled=true; er.hidden=true;
     const id=vid(); let mine=[];
     go(VOTES_URL,{who:{name,phone:d,email:em.value.trim(),instagram:f.elements.instagram.value.trim()},visitor_id:id,"bot-field":bot})
-      .then(j=>{ mine=j.done||[]; return yes?go(SMS_OPTIN_URL,{phone:d,name,consent:true,disclosure_key:"dfl-v1",brand:"dartyforlife",source_url:location.href.split("#")[0]+"#merch-picks","bot-field":bot}):null; })
-      .then(()=>{ write(K_WHO,{name:name.split(/\s+/)[0],vid:id}); addDone(mine); if(yes){ try{ localStorage.setItem("dfl-merch-wait","1"); }catch(_){} } try{ track("Lead",{content_category:"merch"}); utrack("merch-who",{texts:yes?"yes":"no"}); }catch(_){}
-        paintWho(); count(); finish(); if(sheet.contains(f)) openCart(); })
+      .then(j=>{ mine=j.done||[]; if(j.unlocked) write(K_OFFER,1);
+        /* saved. The text signup is separate, so if it fails nobody has to type this twice. */
+        write(K_WHO,{name:name.split(/\s+/)[0],vid:id}); addDone(mine);
+        try{ track("Lead",{content_category:"merch"}); utrack("merch-who",{texts:yes?"yes":"no"}); }catch(_){}
+        const inSheet=sheet.contains(f);
+        paintWho(); count(); finish(); if(inSheet) openCart();
+        if(yes) go(SMS_OPTIN_URL,{phone:d,name,consent:true,disclosure_key:"dfl-v1",brand:"dartyforlife",source_url:location.href.split("#")[0]+"#merch-picks","bot-field":bot})
+          .then(()=>{ try{ localStorage.setItem("dfl-merch-wait","1"); }catch(_){} })
+          .catch(()=>{ const t=(inSheet?sheet:document.getElementById("shopWho")).querySelector(".vs-note"); if(t) t.insertAdjacentHTML("afterend",`<p class="vw-err" role="alert">Your picks are saved. The text signup did not go through. <a href="texts.html">Sign up for texts here.</a></p>`); }); })
       .catch(()=>{ b.disabled=false; er.hidden=false; er.textContent="That did not save. Check your signal and try again."; });
   });
   function paintWho(){ const m=document.getElementById("shopWho"); if(m) m.innerHTML=whoForm("whoPage"); }
@@ -318,7 +330,7 @@
   sheet.addEventListener("click",e=>{
     const o=e.target.closest("[data-cart-item]"), r=e.target.closest("[data-cart-remove]");
     if(o){ const p=items.find(x=>x.id===o.dataset.cartItem); if(p&&saved(p.id)){ setColor(p,saved(p.id).variant); open(p,true); } }
-    else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p&&saved(p.id)){ const id=saved(p.id).variant; delete votes[p.id]; write(K_VOTES,votes); send(p.id,id,0); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
+    else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p&&saved(p.id)){ const id=saved(p.id).variant; delete votes[p.id]; write(K_VOTES,votes); doneIds.delete(p.id); setDone(doneIds); send(p.id,id,0); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
   });
   document.addEventListener("click",e=>{ if(!e.target.closest("#shopGo")) return;
     const p=shown().find(x=>!answered(x))||items.find(x=>!answered(x)); if(p) open(p); else openCart(); });
