@@ -35,6 +35,7 @@
   const mem={};
   const read=(k,d)=>{ if(k in mem) return mem[k]==null?d:mem[k]; try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } };
   const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); delete mem[k]; }catch(_){ mem[k]=v; } };
+  const favHead=document.getElementById("shopFav");
   let votes=read(K_VOTES,{}), queue=read(K_QUEUE,[]), items=[], cat="", ver="";
   const validPair=(item,variant)=>items.some(p=>p.id===item&&p.variants.some(x=>x.id===variant));
   const saved=id=>validPair(id,votes[id]?.variant)?votes[id]:undefined;
@@ -120,7 +121,16 @@
   }
 
   const src=(id,lg)=>DIR+esc(id)+(lg?"-lg":"")+".jpg?v="+ver;
-  const shown=()=>items.filter(p=>!cat||p.cat===cat||p.line===cat);
+  /* Darty Favorites (Aiden 2026-12-26: "a star section of all the stuff that gets the most votes", shown as a
+     star and never the word). Real votes only: the Command Center sends the ids, most checks first. */
+  const FAV="favorites";
+  const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"/></svg>';
+  let favs=null, favFailed=false;
+  const shown=()=>cat===FAV?(favs||[]).map(id=>items.find(p=>p.id===id)).filter(Boolean):items.filter(p=>!cat||p.cat===cat||p.line===cat);
+  function loadFavs(){
+    fetch(VOTES_URL).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ if(!Array.isArray(j.favorites)) throw 0; const same=JSON.stringify(favs)===JSON.stringify(j.favorites); favs=j.favorites; favFailed=false; return !same; })
+      .catch(()=>{ favFailed=true; return !favs; }).then(changed=>{ if(changed&&cat===FAV) render(); });
+  }
   function count(){
     const done=items.length-left();
     countEl.textContent=done?`${done} of ${items.length} done`:`${items.length} designs`;
@@ -171,6 +181,8 @@
 
   function render(){
     const list=shown();
+    favHead.hidden=cat!==FAV;
+    if(cat===FAV) favHead.querySelector("p").textContent=list.length?"What you all are voting for the most.":favs?"No favorites yet. Two people have to check the same thing.":favFailed?"Favorites did not load. Check your signal and tap the star again.":"";
     grid.innerHTML=list.map(p=>`<div class="vt" data-tile="${esc(p.id)}">
       <button type="button" class="rt" data-item="${esc(p.id)}" aria-haspopup="dialog">
         <span class="ph"><img src="${src(colorOf(p))}" alt="${esc(p.name)}, ${esc(p.cat)}" width="800" height="800" loading="lazy" decoding="async" />
@@ -283,7 +295,7 @@
   grid.addEventListener("click",e=>{ const q=e.target.closest("[data-cube]"); if(q){ const p=items.find(x=>x.id===q.closest("[data-tile]").dataset.tile); if(p) setColor(p,q.dataset.cube); return; }
     const b=e.target.closest("[data-item]"); if(b){ const p=items.find(x=>x.id===b.dataset.item); if(p) open(p); } });
   catsEl.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
-    cat=b.dataset.cat||""; render();
+    cat=b.dataset.cat||""; if(cat===FAV){ favFailed=false; loadFavs(); } render();      // fresh votes every time the star is tapped
     try{ history.replaceState(null,"",location.pathname+location.search+(cat?"#c="+encodeURIComponent(cat):"")); }catch(_){} });
 
   /* Who picked it. Name and phone are saved against this browser's visitor id, so every pick,
@@ -358,7 +370,7 @@
   function fromHash(){
     if(location.hash==="#cart"){ openCart(); return; }
     const h=decodeURIComponent(location.hash.slice(1)), m=h.match(/^(i|c)=(.+)$/); if(!m) return;
-    if(m[1]==="c"){ const c=items.length&&[...new Set(items.flatMap(p=>[p.cat,p.line]).filter(Boolean))].find(x=>x.toLowerCase()===m[2].toLowerCase()); if(c){ cat=c; render(); } }
+    if(m[1]==="c"){ const c=items.length&&[FAV,...new Set(items.flatMap(p=>[p.cat,p.line]).filter(Boolean))].find(x=>x.toLowerCase()===m[2].toLowerCase()); if(c){ cat=c; render(); } }
     else { const p=items.find(x=>x.id===m[2]||x.legacyId===m[2]); if(p) open(p); }
   }
 
@@ -366,9 +378,9 @@
     items=(j.items||[]).filter(p=>p.id&&p.name&&p.variants&&p.variants.length); ver=esc(j.v||"");
     if(!items.length) return;                    // nothing real to show: the page stays as it was
     const cats=[...(j.lines||[]).filter(c=>items.some(p=>p.line===c)),...(j.cats||[]).filter(c=>items.some(p=>p.cat===c))];   // lines first, then types
-    catsEl.innerHTML=`<button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
+    catsEl.innerHTML=`<button type="button" class="rq-chip fav-chip" data-cat="${FAV}" aria-pressed="false" aria-label="Darty Favorites" title="Darty Favorites">${STAR}</button><button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
     intro.hidden=false; grid.hidden=false; grid.classList.add("vt-grid");
     if(typeof dflUseCatalog==="function") dflUseCatalog(items);
-    paintWho(); render(); count(); fromHash(); flush(); hello();
+    paintWho(); render(); count(); loadFavs(); fromHash(); flush(); hello();
   }).catch(()=>{ intro.hidden=false; intro.querySelector("p").textContent="The store did not load. Check your signal and pull down to refresh."; const w=document.querySelector(".shop-wait"); if(w) w.hidden=true; });
 })();

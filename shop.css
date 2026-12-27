@@ -21,6 +21,12 @@
 .shop-cats .rq-chip[aria-pressed=true]{background:#f2f2ee;border-color:#f2f2ee;color:#111}
 .shop-cats .rq-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (min-width:900px){.shop-cats{flex-wrap:wrap;justify-content:center;margin-left:0;margin-right:0;padding:0}}
+.fav-chip{display:grid;place-items:center;min-width:48px;padding-inline:14px}
+.fav-chip svg{display:block;width:18px;height:18px}
+.shop-fav{text-align:center;margin:0 0 24px}
+.shop-fav[hidden]{display:none}
+.shop-fav h2{margin:0;font:600 24px/1.2 Inter,sans-serif;color:#f2f2ee}
+.shop-fav p{margin:6px 0 0;min-height:1.5em;font:400 15px/1.5 Inter,sans-serif;color:#bdbdb8}
 .vt{display:flex;flex-direction:column;gap:12px;min-width:0}
 .vt .rt img{object-fit:cover;background:#f4f1ec}
 .vt-row{display:flex;gap:10px}
