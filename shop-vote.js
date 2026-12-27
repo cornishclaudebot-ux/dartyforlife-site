@@ -43,12 +43,15 @@
      person in two. */
   const vid=()=>{ const w=read(K_WHO,null); if(w&&w.vid) return w.vid; try{ return TRACK.vid||""; }catch(_){ return ""; } };
 
-  /* 50% off for going through everything (Aiden 2026-12-26). A check and an X both count. The
+  /* 50% off for voting on any 20 (Aiden 2026-12-26, was every design). A check and an X both count. The
      Command Center decides who earned it, this only counts down. */
   const OFFER="50% off", K_DONE="dfl-merch-done", K_OFFER="dfl-merch-offer";
   let doneIds=new Set(read(K_DONE,[])), finishing=false;
   const answered=p=>!!saved(p.id)||doneIds.has(p.id);
-  const left=()=>items.filter(p=>!answered(p)).length;
+  const GOAL=20;                                              // same as OFFER_GOAL in the Command Center
+  const remaining=()=>items.filter(p=>!answered(p)).length;   // designs with no answer yet
+  const goal=()=>Math.min(GOAL,items.length);
+  const left=()=>Math.max(0,goal()-(items.length-remaining()));   // votes to go for the offer
   const won=()=>!!read(K_OFFER,0);
   function setDone(ids){ doneIds=new Set(ids); write(K_DONE,[...doneIds]); }
   function addDone(ids){ (ids||[]).forEach(i=>doneIds.add(i)); write(K_DONE,[...doneIds]); }
@@ -56,9 +59,9 @@
     const n=left();
     if(won()) return known()?`You got ${OFFER} when it drops. It is saved under ${read(K_WHO,{}).name||"your name"}.`:`You got ${OFFER} when it drops.`;
     if(n) return `${n} more to go for ${OFFER}`;
-    return known()?`That is all of them. Saving your ${OFFER}.`:`That is all of them. Add your name and number to get your ${OFFER}.`;
+    return known()?`That is ${goal()}. Saving your ${OFFER}.`:`That is ${goal()}. Add your name and number to get your ${OFFER}.`;
   }
-  const offerBar=()=>{ const t=items.length, d=t-left(), pc=won()?100:Math.floor(100*d/t);
+  const offerBar=()=>{ const t=goal(), d=t-left(), pc=won()?100:Math.floor(100*d/t);
     return `<div class="vo" data-won="${won()}"><p class="vo-t">${esc(offerText())}</p><i class="vo-b" aria-hidden="true"><b style="width:${pc}%"></b></i></div>`; };
   function paintOffer(){ if(!items.length) return;
     document.querySelectorAll("[data-offer]").forEach(e=>{ const b=e.querySelector(".vo-b b"); 
@@ -66,7 +69,7 @@
       const n=document.createElement("div"); n.innerHTML=offerBar();
       e.querySelector(".vo-t").textContent=n.querySelector(".vo-t").textContent;
       e.querySelector(".vo").dataset.won=n.querySelector(".vo").dataset.won; b.style.width=n.querySelector("b").style.width; });
-    const go=document.getElementById("shopGo"); if(go){ const n=left(); go.hidden=!n&&(won()||known()); go.textContent=!n?"Add my name":n===items.length?"Start":"Keep going"; }
+    const go=document.getElementById("shopGo"); if(go){ const r=remaining(), name=!left()&&!won()&&!known(); go.hidden=!r&&!name; go.dataset.name=name?"1":""; go.textContent=name?"Add my name":r===items.length?"Start":"Keep going"; }
   }
   /* Only after every pick has reached the server. */
   function finish(){
@@ -132,7 +135,7 @@
       .catch(()=>{ favFailed=true; return !favs; }).then(changed=>{ if(changed&&cat===FAV) render(); });
   }
   function count(){
-    const done=items.length-left();
+    const done=items.length-remaining();
     countEl.textContent=done?`${done} of ${items.length} done`:`${items.length} designs`;
     paintOffer();
   }
@@ -287,10 +290,10 @@
       const f=sheet.querySelector(`[data-q="${k}"]`); f.scrollIntoView({block:"center"}); f.querySelector("input").focus({preventScroll:true});
       return;
     }
-    const first=vote===1&&!known()&&!read(K_ASK,0);
+    const first=vote===1&&!known()&&!read(K_ASK,0), before=left();
     setVote(cur,curVar,vote,ans);
     try{ utrack("merch-vote",{item:cur.id,vote:vote===1?"check":"x"}); }catch(_){}
-    if(first||(!known()&&!left())){ write(K_ASK,1); openCart(); }      // the first check asks who they are, once
+    if(first||(!known()&&before&&!left())){ write(K_ASK,1); openCart(); }      // the first check asks who they are, and so does reaching the offer
   });
   grid.addEventListener("click",e=>{ const q=e.target.closest("[data-cube]"); if(q){ const p=items.find(x=>x.id===q.closest("[data-tile]").dataset.tile); if(p) setColor(p,q.dataset.cube); return; }
     const b=e.target.closest("[data-item]"); if(b){ const p=items.find(x=>x.id===b.dataset.item); if(p) open(p); } });
@@ -364,6 +367,7 @@
     else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p&&saved(p.id)){ const id=saved(p.id).variant; delete votes[p.id]; write(K_VOTES,votes); doneIds.delete(p.id); setDone(doneIds); send(p.id,id,0); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
   });
   document.addEventListener("click",e=>{ if(!e.target.closest("#shopGo")) return;
+    if(e.target.closest("#shopGo").dataset.name){ openCart(); return; }
     const p=shown().find(x=>!answered(x))||items.find(x=>!answered(x)); if(p) open(p); else openCart(); });
   document.addEventListener("click",e=>{ const c=e.target.closest("#cartBtn"); if(c&&items.length){ e.preventDefault(); openCart(); } });
 
