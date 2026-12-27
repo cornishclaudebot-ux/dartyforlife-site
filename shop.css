@@ -124,3 +124,18 @@ dialog.vs{scroll-padding-bottom:96px}
 dialog.vs .shop-sizes{scroll-margin-bottom:12px}
 dialog.vs .vt-yes[data-action="Save"]{border-color:#2fd67b;color:#2fd67b;font:600 15px/1 Inter,sans-serif}
 @media(max-width:560px) and (min-height:650px) and (max-height:800px){dialog.vs .vs-stage{max-height:34dvh}}
+
+/* 2026-12-26: countdown to the 50% off, on the page, in every item and in the cart */
+.shop-offer{max-width:340px;margin:18px auto 0}
+.shop-go{margin-top:16px}
+.shop-go[hidden]{display:none}
+.vo-t{margin:0!important;font:600 15px/1.35 Inter,sans-serif!important;color:#f2f2ee!important;font-variant-numeric:tabular-nums}
+.vo-b{display:block;height:6px;margin-top:9px;border-radius:6px;background:#2c2c2c;overflow:hidden}
+.vo-b b{display:block;height:100%;border-radius:6px;background:#2fd67b;transition:width .35s ease-out}
+.vo[data-won=true] .vo-t{color:#2fd67b!important}
+.vs-foot{flex-wrap:wrap}
+.vs-offer{flex:0 0 100%;text-align:center}
+.vs-offer .vo-t{font-size:14px!important}
+.vs-offer .vo-b{height:4px;margin-top:7px}
+.vc [data-offer]{margin-top:18px}
+@media (prefers-reduced-motion:reduce){.vo-b b{transition:none}}

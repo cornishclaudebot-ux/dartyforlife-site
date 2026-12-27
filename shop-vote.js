@@ -35,7 +35,51 @@
   let votes=read(K_VOTES,{}), queue=read(K_QUEUE,[]), items=[], cat="", ver="";
   const validPair=(item,variant)=>items.some(p=>p.id===item&&p.variants.some(x=>x.id===variant));
   const saved=id=>validPair(id,votes[id]?.variant)?votes[id]:undefined;
-  const vid=()=>{ try{ return TRACK.vid||""; }catch(_){ return ""; } };
+  /* The id saved with their name wins, so a browser that drops the cookie never splits one
+     person in two. */
+  const vid=()=>{ const w=read(K_WHO,null); if(w&&w.vid) return w.vid; try{ return TRACK.vid||""; }catch(_){ return ""; } };
+
+  /* 50% off for going through everything (Aiden 2026-12-26). A check and an X both count. The
+     Command Center decides who earned it, this only counts down. */
+  const OFFER="50% off", K_DONE="dfl-merch-done", K_OFFER="dfl-merch-offer";
+  let doneIds=new Set(read(K_DONE,[])), finishing=false;
+  const answered=p=>!!saved(p.id)||doneIds.has(p.id);
+  const left=()=>items.filter(p=>!answered(p)).length;
+  const won=()=>!!read(K_OFFER,0);
+  function addDone(ids){ (ids||[]).forEach(i=>doneIds.add(i)); write(K_DONE,[...doneIds]); }
+  function offerText(){
+    const n=left();
+    if(won()) return known()?`You got ${OFFER} when it drops. It is saved under ${read(K_WHO,{}).name||"your name"}.`:`You got ${OFFER} when it drops.`;
+    if(n) return `${n} more to go for ${OFFER}`;
+    return known()?`That is all of them. Saving your ${OFFER}.`:`That is all of them. Add your name and number to get your ${OFFER}.`;
+  }
+  const offerBar=()=>{ const t=items.length, d=t-left(), pc=won()?100:Math.floor(100*d/t);
+    return `<div class="vo" data-won="${won()}"><p class="vo-t">${esc(offerText())}</p><i class="vo-b" aria-hidden="true"><b style="width:${pc}%"></b></i></div>`; };
+  function paintOffer(){ if(!items.length) return;
+    document.querySelectorAll("[data-offer]").forEach(e=>{ const b=e.querySelector(".vo-b b"); 
+      if(!b){ e.innerHTML=offerBar(); return; }
+      const n=document.createElement("div"); n.innerHTML=offerBar();
+      e.querySelector(".vo-t").textContent=n.querySelector(".vo-t").textContent;
+      e.querySelector(".vo").dataset.won=n.querySelector(".vo").dataset.won; b.style.width=n.querySelector("b").style.width; });
+    const go=document.getElementById("shopGo"); if(go){ const n=left(); go.hidden=!n&&(won()||known()); go.textContent=!n?"Add my name":n===items.length?"Start":"Keep going"; }
+  }
+  /* Only after every pick has reached the server. */
+  function finish(){
+    if(finishing||won()||!known()||!items.length||left()||queue.some(q=>q&&validPair(q.item,q.variant))) return;
+    finishing=true;
+    ask({finish:true}).then(j=>{ finishing=false; if(j.unlocked){ write(K_OFFER,1); try{ utrack("merch-offer",{}); }catch(_){} } paintOffer(); }).catch(()=>{ finishing=false; });
+  }
+  const ask=b=>fetch(VOTES_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...b,visitor_id:vid()})}).then(r=>r.ok?r.json():Promise.reject());
+  /* Somebody who already gave a name is never asked again, even when the browser forgot it. */
+  function hello(){
+    const w=read(K_WHO,null);
+    if(w&&!w.vid&&vid()) write(K_WHO,{...w,vid:vid()});
+    if(!vid()) return;
+    ask({hello:true}).then(j=>{ if(!j.known) return;
+      if(!known()) write(K_WHO,{name:j.name,vid:vid()});
+      addDone(j.done); if(j.unlocked) write(K_OFFER,1);
+      paintWho(); count(); finish(); }).catch(()=>{});
+  }
 
   /* Send one vote. A vote that cannot be delivered stays in the queue and goes out on the
      next vote or the next visit, so a dead connection never loses it. */
@@ -50,7 +94,7 @@
     const row=queue.find(q=>q&&validPair(q.item,q.variant));
     if(!row) return;
     busy=true;
-    post(row).then(done=>{ busy=false; if(done){ queue=queue.filter(q=>q!==row); write(K_QUEUE,queue); flush(); } }).catch(()=>{ busy=false; });
+    post(row).then(done=>{ busy=false; if(done){ queue=queue.filter(q=>q!==row); write(K_QUEUE,queue); if(queue.length) flush(); finish(); } }).catch(()=>{ busy=false; });
   }
   function send(item,variant,vote,o){
     o=o||{};
@@ -71,8 +115,9 @@
   const src=(id,lg)=>DIR+esc(id)+(lg?"-lg":"")+".jpg?v="+ver;
   const shown=()=>items.filter(p=>!cat||p.cat===cat||p.line===cat);
   function count(){
-    const done=items.filter(p=>saved(p.id)).length;
-    countEl.textContent=done?`${done} of ${items.length} voted`:`${items.length} designs`;
+    const done=items.length-left();
+    countEl.textContent=done?`${done} of ${items.length} done`:`${items.length} designs`;
+    paintOffer();
   }
   function paint(id){
     const pick=saved(id), v=pick?.v||0;
@@ -145,7 +190,8 @@
     curVar=colorOf(p); if(!p.variants.some(x=>x.id===curVar)) curVar=p.variants[0].id;
     ans=v&&v.v===1?{size:v.size,price:v.price,qty:v.qty}:{size:read(K_SIZE,{})[p.sizes]||""};   // the size they gave last time is already picked
     try{ utrack("merch-open",{item:p.id}); }catch(_){}
-    const list=shown(), i=list.findIndex(x=>x.id===p.id), next=list[(i+1)%list.length];
+    const list=shown(), i=list.findIndex(x=>x.id===p.id), after=[...list.slice(i+1),...list.slice(0,i)],
+      next=after.find(x=>!answered(x))||items.find(x=>x.id!==p.id&&!answered(x))||after[0];   // the next one they have not answered
     sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
       <div class="vs-stage" style="background:${bgOf(p,curVar)}"><img class="rs-photo vs-photo" src="${src(curVar)}" alt="${esc(p.name)}" /><img class="rs-photo vs-photo vs-sharp" id="vsSharp" alt="" hidden /></div>
       <div class="rs-body"><h2 id="rsTitle" tabindex="-1">${esc(p.name)}</h2>
@@ -153,9 +199,9 @@
         ${cubes(p,"var",curVar)}
         ${questions(p)}
         <p class="rs-desc">Not for sale yet. Check it if you would buy it, X it if you would not.</p></div>
-      <div class="rs-foot vs-foot"><div class="vt-row vt-row-lg" role="group" aria-label="Vote on ${esc(p.name)}">
+      <div class="rs-foot vs-foot"><div class="vs-offer" data-offer>${offerBar()}</div><div class="vt-row vt-row-lg" role="group" aria-label="Vote on ${esc(p.name)}">
         <button type="button" class="vt-btn vt-no" data-vote="-1" aria-pressed="false" aria-label="No, skip it">${X}</button>
-        <button type="button" class="vt-btn vt-yes" data-vote="1" aria-pressed="false" aria-label="Yes, make it">${CHECK}</button></div>${list.length>1?`<button type="button" class="vs-next" data-next="${esc(next.id)}">Next</button>`:""}</div>`;
+        <button type="button" class="vt-btn vt-yes" data-vote="1" aria-pressed="false" aria-label="Yes, make it">${CHECK}</button></div>${next?`<button type="button" class="vs-next" data-next="${esc(next.id)}">Next</button>`:""}</div>`;
     paint(p.id); sharpen();
     if(!keep){ back=document.activeElement; document.documentElement.classList.add("rs-lock"); sheet.showModal(); }
     sheet.querySelector("#rsTitle").focus({preventScroll:true});
@@ -207,7 +253,7 @@
     const first=vote===1&&!known()&&!read(K_ASK,0);
     setVote(cur,curVar,vote,ans);
     try{ utrack("merch-vote",{item:cur.id,vote:vote===1?"check":"x"}); }catch(_){}
-    if(first){ write(K_ASK,1); openCart(); }      // the first check asks who they are, once
+    if(first||(!known()&&!left())){ write(K_ASK,1); openCart(); }      // the first check asks who they are, once
   });
   grid.addEventListener("click",e=>{ const q=e.target.closest("[data-cube]"); if(q){ const p=items.find(x=>x.id===q.closest("[data-tile]").dataset.tile); if(p) setColor(p,q.dataset.cube); return; }
     const b=e.target.closest("[data-item]"); if(b){ const p=items.find(x=>x.id===b.dataset.item); if(p) open(p); } });
@@ -219,7 +265,7 @@
      past and future, belongs to a person. The text box is separate and optional: only a tick
      writes a consent record (sms-optin), and nobody is texted without one. */
   const known=()=>!!read(K_WHO,null);
-  const whoForm=id=>known()?`<p class="vs-note">Your picks are saved under ${esc(read(K_WHO,{}).name||"your name")}.</p>`:`<form class="vw" id="${id}" novalidate>
+  const whoForm=id=>known()?`<p class="vs-note">You are signed in as ${esc(read(K_WHO,{}).name||"you")}. Every pick saves to your number.</p>`:`<form class="vw" id="${id}" novalidate>
       <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
       <input type="text" name="name" required maxlength="80" placeholder="Name" aria-label="Name" autocomplete="name" />
       <input type="tel" name="phone" required maxlength="24" placeholder="Phone" aria-label="Mobile number" autocomplete="tel" inputmode="tel" />
@@ -239,12 +285,13 @@
     if(em.validity.typeMismatch) em.setCustomValidity("Check the email, or leave it empty.");
     if(!f.reportValidity()) return;
     const name=n.value.trim(), yes=f.elements.consent.checked, bot=f.elements["bot-field"].value;
-    const go=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{ if(!r.ok) throw 0; });
+    const go=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{ if(!r.ok) throw 0; return r.json(); });
     b.disabled=true; er.hidden=true;
-    go(VOTES_URL,{who:{name,phone:d,email:em.value.trim(),instagram:f.elements.instagram.value.trim()},visitor_id:vid(),"bot-field":bot})
-      .then(()=>yes?go(SMS_OPTIN_URL,{phone:d,name,consent:true,disclosure_key:"dfl-v1",brand:"dartyforlife",source_url:location.href.split("#")[0]+"#merch-picks","bot-field":bot}):null)
-      .then(()=>{ write(K_WHO,{name}); if(yes){ try{ localStorage.setItem("dfl-merch-wait","1"); }catch(_){} } try{ track("Lead",{content_category:"merch"}); utrack("merch-who",{texts:yes?"yes":"no"}); }catch(_){}
-        paintWho(); if(sheet.contains(f)) openCart(); })
+    const id=vid(); let mine=[];
+    go(VOTES_URL,{who:{name,phone:d,email:em.value.trim(),instagram:f.elements.instagram.value.trim()},visitor_id:id,"bot-field":bot})
+      .then(j=>{ mine=j.done||[]; return yes?go(SMS_OPTIN_URL,{phone:d,name,consent:true,disclosure_key:"dfl-v1",brand:"dartyforlife",source_url:location.href.split("#")[0]+"#merch-picks","bot-field":bot}):null; })
+      .then(()=>{ write(K_WHO,{name:name.split(/\s+/)[0],vid:id}); addDone(mine); if(yes){ try{ localStorage.setItem("dfl-merch-wait","1"); }catch(_){} } try{ track("Lead",{content_category:"merch"}); utrack("merch-who",{texts:yes?"yes":"no"}); }catch(_){}
+        paintWho(); count(); finish(); if(sheet.contains(f)) openCart(); })
       .catch(()=>{ b.disabled=false; er.hidden=false; er.textContent="That did not save. Check your signal and try again."; });
   });
   function paintWho(){ const m=document.getElementById("shopWho"); if(m) m.innerHTML=whoForm("whoPage"); }
@@ -260,8 +307,9 @@
         <ul class="vc-list">${picks.map(p=>{ const v=votes[p.id], x=p.variants.find(x=>x.id===v.variant)||p.variants[0];
           return `<li data-pick="${esc(p.id)}"><button type="button" class="vc-open" data-cart-item="${esc(p.id)}"><img src="${src(x.id)}" alt="" /><span><b>${esc(p.name)}</b><small>${esc(p.cat)}${p.variants.length>1?", "+esc(x.label):""}${v.size?", size "+esc(v.size):v.qty?", "+esc(v.qty):""}</small></span></button>
             <button type="button" class="vc-x" data-cart-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${X}</button></li>`; }).join("")}</ul>
-        ${picks.length?whoForm("whoCart"):""}</div>
-      ${picks.length&&!known()?"":`<div class="rs-foot"><button type="button" class="btn btn-primary" data-close>Keep looking</button></div>`}`;
+        <div data-offer>${offerBar()}</div>
+        ${picks.length||!left()?whoForm("whoCart"):""}</div>
+      ${(picks.length||!left())&&!known()?"":`<div class="rs-foot"><button type="button" class="btn btn-primary" data-close>Keep looking</button></div>`}`;
     if(!sheet.open){ back=document.activeElement; document.documentElement.classList.add("rs-lock"); sheet.showModal(); }
     sheet.querySelector("#rsTitle").focus({preventScroll:true});
     sheet.scrollTop=0;
@@ -272,6 +320,8 @@
     if(o){ const p=items.find(x=>x.id===o.dataset.cartItem); if(p&&saved(p.id)){ setColor(p,saved(p.id).variant); open(p,true); } }
     else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p&&saved(p.id)){ const id=saved(p.id).variant; delete votes[p.id]; write(K_VOTES,votes); send(p.id,id,0); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
   });
+  document.addEventListener("click",e=>{ if(!e.target.closest("#shopGo")) return;
+    const p=shown().find(x=>!answered(x))||items.find(x=>!answered(x)); if(p) open(p); else openCart(); });
   document.addEventListener("click",e=>{ const c=e.target.closest("#cartBtn"); if(c&&items.length){ e.preventDefault(); openCart(); } });
 
   function fromHash(){
@@ -288,6 +338,6 @@
     catsEl.innerHTML=`<button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
     intro.hidden=false; grid.hidden=false; grid.classList.add("vt-grid");
     if(typeof dflUseCatalog==="function") dflUseCatalog(items);
-    paintWho(); render(); count(); fromHash(); flush();
+    paintWho(); render(); count(); fromHash(); flush(); hello();
   }).catch(()=>{ intro.hidden=false; intro.querySelector("p").textContent="The store did not load. Check your signal and pull down to refresh."; const w=document.querySelector(".shop-wait"); if(w) w.hidden=true; });
 })();
