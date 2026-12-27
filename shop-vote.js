@@ -23,7 +23,7 @@
   const SIZES={ apparel:["XS","S","M","L","XL","XXL"], swim:["XS","S","M","L","XL"], hat:["S/M","M/L","L/XL"], none:null };
   const QTY=["1","2","3","4+"];
   /* What would you pay: answers to choose from, not prices. Nothing on the store has a price yet. */
-  const PAY={ "Hats":[25,30,35,40],"T shirts":[25,30,35,40],"Long sleeves":[30,35,40,50],"Sweatshirts and hoodies":[45,55,65,75],"Collared shirts":[35,45,55,65],"Sweatpants":[40,50,60,70],"Bikini tops":[25,30,35,45],"Flags":[20,25,30,40],"Throw blankets":[40,50,60,75],"Shot skis":[75,100,125,150],"Shot glasses":[8,10,12,15],"Funnels":[10,15,20,25] };
+  const PAY={ "Hats":[25,30,35,40],"T shirts":[25,30,35,40],"Long sleeves":[30,35,40,50],"Sweatshirts and hoodies":[45,55,65,75],"Collared shirts":[35,45,55,65],"Bikini tops":[25,30,35,45],"Flags":[20,25,30,40],"Throw blankets":[40,50,60,75],"Shot skis":[75,100,125,150],"Shot glasses":[8,10,12,15],"Funnels":[10,15,20,25] };
   const payOpts=p=>(PAY[p.cat]||[]).map((n,i,a)=>"$"+n+(i===a.length-1?"+":""));
   const K_WHO="dfl-merch-who", K_ASK="dfl-merch-asked-2";
   const K_VOTES="dfl-merch-votes", K_QUEUE="dfl-merch-votes-q", K_SIZE="dfl-merch-size";
@@ -36,7 +36,7 @@
   const read=(k,d)=>{ if(k in mem) return mem[k]==null?d:mem[k]; try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } };
   const write=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); delete mem[k]; }catch(_){ mem[k]=v; } };
   const favHead=document.getElementById("shopFav");
-  let votes=read(K_VOTES,{}), queue=read(K_QUEUE,[]), items=[], cat="", ver="";
+  let votes=read(K_VOTES,{}), queue=read(K_QUEUE,[]), items=[], retired=[], cat="", ver="";
   const validPair=(item,variant)=>items.some(p=>p.id===item&&p.variants.some(x=>x.id===variant));
   const saved=id=>validPair(id,votes[id]?.variant)?votes[id]:undefined;
   /* The id saved with their name wins, so a browser that drops the cookie never splits one
@@ -51,7 +51,9 @@
   const GOAL=20;                                              // same as OFFER_GOAL in the Command Center
   const remaining=()=>items.filter(p=>!answered(p)).length;   // designs with no answer yet
   const goal=()=>Math.min(GOAL,items.length);
-  const left=()=>Math.max(0,goal()-(items.length-remaining()));   // votes to go for the offer
+  /* Designs taken off the store on 2026-12-27 (Aiden's own X's). A vote somebody already gave one still counts toward their 20. */
+  const past=()=>retired.filter(id=>doneIds.has(id)||votes[id]).length;
+  const left=()=>Math.max(0,goal()-(items.length-remaining())-past());   // votes to go for the offer
   const won=()=>!!read(K_OFFER,0);
   function setDone(ids){ doneIds=new Set(ids); write(K_DONE,[...doneIds]); }
   function addDone(ids){ (ids||[]).forEach(i=>doneIds.add(i)); write(K_DONE,[...doneIds]); }
@@ -368,7 +370,7 @@
   }
 
   fetch("shop-catalog.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
-    items=(j.items||[]).filter(p=>p.id&&p.name&&p.variants&&p.variants.length); ver=esc(j.v||"");
+    items=(j.items||[]).filter(p=>p.id&&p.name&&p.variants&&p.variants.length); ver=esc(j.v||""); retired=j.retired||[];
     if(!items.length) return;                    // nothing real to show: the page stays as it was
     const cats=[...(j.lines||[]).filter(c=>items.some(p=>p.line===c)),...(j.cats||[]).filter(c=>items.some(p=>p.cat===c))];   // lines first, then types
     catsEl.innerHTML=`<button type="button" class="rq-chip fav-chip" data-cat="${FAV}" aria-pressed="false" aria-label="Darty Favorites" title="Darty Favorites">${STAR}</button><button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
