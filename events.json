@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T02:23:18.818Z",
+ "updated": "2026-12-27T03:03:11.785Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
@@ -36,7 +36,7 @@
    "desc": "FREE RSVP | Ages 18 and over | Only free event of 2027",
    "age": 18,
    "series": "major",
-   "sold": 2746,
+   "sold": 2748,
    "low": 0,
    "high": 0,
    "tiers": 1,
