@@ -57,18 +57,8 @@
 .shop-wait{margin-top:64px;padding-top:40px;border-top:1px solid #222}
 /* Aiden 2026-12-26: no bottom location toggle on the store. The way out is the logo (top left) or the menu (top right). */
 body[data-glass-dock]{padding-bottom:0}
-/* cart sheet */
+/* name sheet */
 .vc{padding-top:26px}
-.vc-list{list-style:none;margin:18px 0 0;padding:0}
-.vc-list li{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #2a2a2a}
-.vc-open{appearance:none;flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.vc-open img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:#f4f1ec}
-.vc-open span{min-width:0;display:flex;flex-direction:column;gap:4px}
-.vc-open b{font:600 15px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
-.vc-open small{font:400 13px/1.4 Inter,sans-serif;color:#8b8b87}
-.vc-x{appearance:none;flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #333;border-radius:50%;background:none;color:#bdbdb8;cursor:pointer}
-.vc-x svg{width:15px;height:15px}
-.vc-open:focus-visible,.vc-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* name and phone on the picks */
 .vw{display:flex;flex-direction:column;gap:10px;margin-top:20px}
 /* same hairline fields as the ambassador and rentals forms; 16px so iPhone never zooms in */
@@ -108,7 +98,6 @@ body[data-glass-dock]{padding-bottom:0}
 /* iPhone pass, 2026-12-26 */
 #rsTitle:focus{outline:none}
 .shop-sizes .rq-chip{min-width:44px;box-sizing:border-box;justify-content:center}
-.vc-x{width:44px;height:44px}
 .vw-fine a{display:inline-block;padding:12px 6px;margin:-12px -6px}
 .shop-wait[hidden]{display:none}
 @media (max-width:699px){
@@ -131,7 +120,7 @@ dialog.vs .shop-sizes{scroll-margin-bottom:12px}
 dialog.vs .vt-yes[data-action="Save"]{border-color:#2fd67b;color:#2fd67b;font:600 15px/1 Inter,sans-serif}
 @media(max-width:560px) and (min-height:650px) and (max-height:800px){dialog.vs .vs-stage{max-height:34dvh}}
 
-/* 2026-12-26: countdown to the 50% off, on the page, in every item and in the cart */
+/* 2026-12-26: countdown to the 50% off, on the page, in every item and on the name sheet */
 .shop-offer{max-width:340px;margin:18px auto 0}
 .shop-go{margin-top:16px}
 .shop-go[hidden]{display:none}

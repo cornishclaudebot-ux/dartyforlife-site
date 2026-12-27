@@ -89,7 +89,7 @@
       if(!j.known){ if(w&&JSON.stringify(read(K_WHO,null))===had){ write(K_WHO,null); paintWho(); count(); } return; }
       if(!known()) write(K_WHO,{name:j.name,vid:vid()});
       addDone(j.done); if(j.unlocked) write(K_OFFER,1);
-      paintWho(); if(sheet.open&&sheet.querySelector(".vw")) openCart(); count(); finish(); }).catch(()=>{});
+      paintWho(); if(sheet.open&&sheet.querySelector(".vw")) openWho(); count(); finish(); }).catch(()=>{});
   }
 
   /* Send one vote. A vote that cannot be delivered stays in the queue and goes out on the
@@ -120,7 +120,7 @@
     votes[p.id]=vote===1?{v:1,variant,size:o.size||"",price:o.price||"",qty:o.qty||""}:{v:-1,variant};
     write(K_VOTES,votes);
     send(p.id,variant,vote,votes[p.id]);
-    paint(p.id); count(); try{ dflCart(); }catch(_){}
+    paint(p.id); count();
   }
 
   const src=(id,lg)=>DIR+esc(id)+(lg?"-lg":"")+".jpg?v="+ver;
@@ -293,7 +293,7 @@
     const first=vote===1&&!known()&&!read(K_ASK,0), before=left();
     setVote(cur,curVar,vote,ans);
     try{ utrack("merch-vote",{item:cur.id,vote:vote===1?"check":"x"}); }catch(_){}
-    if(first||(!known()&&before&&!left())){ write(K_ASK,1); openCart(); }      // the first check asks who they are, and so does reaching the offer
+    if(first||(!known()&&before&&!left())){ write(K_ASK,1); openWho(); }      // the first check asks who they are, and so does reaching the offer
   });
   grid.addEventListener("click",e=>{ const q=e.target.closest("[data-cube]"); if(q){ const p=items.find(x=>x.id===q.closest("[data-tile]").dataset.tile); if(p) setColor(p,q.dataset.cube); return; }
     const b=e.target.closest("[data-item]"); if(b){ const p=items.find(x=>x.id===b.dataset.item); if(p) open(p); } });
@@ -305,15 +305,15 @@
      past and future, belongs to a person. The text box is separate and optional: only a tick
      writes a consent record (sms-optin), and nobody is texted without one. */
   const known=()=>!!read(K_WHO,null);
-  const whoForm=id=>known()?`<p class="vs-note">You are signed in as ${esc(read(K_WHO,{}).name||"you")}. Every pick saves to your number.</p>`:`<form class="vw" id="${id}" novalidate>
+  const whoForm=id=>known()?`<p class="vs-note">You are signed in as ${esc(read(K_WHO,{}).name||"you")}. Every vote saves to your number.</p>`:`<form class="vw" id="${id}" novalidate>
       <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
       <input type="text" name="name" required maxlength="80" placeholder="Name" aria-label="Name" autocomplete="name" />
       <input type="tel" name="phone" required maxlength="24" placeholder="Phone" aria-label="Mobile number" autocomplete="tel" inputmode="tel" />
       <input type="email" name="email" maxlength="200" placeholder="Email (optional)" aria-label="Email, optional" autocomplete="email" />
       <input type="text" name="instagram" maxlength="31" placeholder="Instagram (optional)" aria-label="Instagram, optional" autocapitalize="none" autocorrect="off" spellcheck="false" />
       <label class="merch-consent"><input type="checkbox" name="consent" /><span>${esc(MERCH_DISCLOSURE)}</span></label>
-      <button type="submit" class="btn btn-primary">Save my picks</button>
-      <p class="vw-fine">We use this to match your picks to you. Tick the box if you want a text when they drop. <a href="privacy.html">Privacy</a></p>
+      <button type="submit" class="btn btn-primary">Save my votes</button>
+      <p class="vw-fine">We use this to match your votes to you. Tick the box if you want a text when they drop. <a href="privacy.html">Privacy</a></p>
       <p class="vw-err" role="alert" hidden></p></form>`;
   document.addEventListener("input",e=>{ if(e.target.closest(".vw")) e.target.setCustomValidity(""); });
   document.addEventListener("submit",e=>{
@@ -334,45 +334,34 @@
         write(K_WHO,{name:name.split(/\s+/)[0],vid:id}); addDone(mine);
         try{ track("Lead",{content_category:"merch"}); utrack("merch-who",{texts:yes?"yes":"no"}); }catch(_){}
         const inSheet=sheet.contains(f);
-        paintWho(); count(); finish(); if(inSheet) openCart();
+        paintWho(); count(); finish(); if(inSheet) openWho();
         if(yes) go(SMS_OPTIN_URL,{phone:d,name,consent:true,disclosure_key:"dfl-v1",brand:"dartyforlife",source_url:location.href.split("#")[0]+"#merch-picks","bot-field":bot})
           .then(()=>{ try{ localStorage.setItem("dfl-merch-wait","1"); }catch(_){} })
-          .catch(()=>{ const t=(inSheet?sheet:document.getElementById("shopWho")).querySelector(".vs-note"); if(t) t.insertAdjacentHTML("afterend",`<p class="vw-err" role="alert">Your picks are saved. The text signup did not go through. <a href="texts.html">Sign up for texts here.</a></p>`); }); })
+          .catch(()=>{ const t=(inSheet?sheet:document.getElementById("shopWho")).querySelector(".vs-note"); if(t) t.insertAdjacentHTML("afterend",`<p class="vw-err" role="alert">Your votes are saved. The text signup did not go through. <a href="texts.html">Sign up for texts here.</a></p>`); }); })
       .catch(()=>{ b.disabled=false; er.hidden=false; er.textContent="That did not save. Check your signal and try again."; });
   });
   function paintWho(){ const m=document.getElementById("shopWho"); if(m) m.innerHTML=whoForm("whoPage"); }
 
-  /* Cart: everything the visitor checked. Nothing is charged; it is the list we text them about. */
-  function openCart(){
-    const picks=items.filter(p=>saved(p.id)?.v===1);
+  /* A vote is only a vote (Aiden 2026-12-26: "make sure they don't get actually added to their cart ...
+     Especially if they're just voting on stuff for us"). There is no cart and no bag. This sheet only
+     asks who is voting. */
+  function openWho(){
     cur=null;
     sheet.innerHTML=`<button type="button" class="rs-x" data-close aria-label="Close">${X}</button>
-      <div class="rs-body vc"><h2 id="rsTitle" tabindex="-1">Cart</h2>
-        <p class="rs-model">${picks.length?`${picks.length} ${picks.length===1?"pick":"picks"}`:"Nothing in here yet"}</p>
-        <p class="rs-desc">${picks.length?"Nothing is charged yet. These are the designs you checked. The ones with the most checks get made first.":"Check a design and it lands here."}</p>
-        <ul class="vc-list">${picks.map(p=>{ const v=votes[p.id], x=p.variants.find(x=>x.id===v.variant)||p.variants[0];
-          return `<li data-pick="${esc(p.id)}"><button type="button" class="vc-open" data-cart-item="${esc(p.id)}"><img src="${src(x.id)}" alt="" /><span><b>${esc(p.name)}</b><small>${esc(p.cat)}${p.variants.length>1?", "+esc(x.label):""}${v.size?", size "+esc(v.size):v.qty?", "+esc(v.qty):""}</small></span></button>
-            <button type="button" class="vc-x" data-cart-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${X}</button></li>`; }).join("")}</ul>
+      <div class="rs-body vc"><h2 id="rsTitle" tabindex="-1">${known()?"Votes saved":"Save your votes"}</h2>
         <div data-offer>${offerBar()}</div>
-        ${picks.length||!left()?whoForm("whoCart"):""}</div>
-      ${(picks.length||!left())&&!known()?"":`<div class="rs-foot"><button type="button" class="btn btn-primary" data-close>Keep looking</button></div>`}`;
+        ${whoForm("whoSheet")}</div>
+      ${known()?`<div class="rs-foot"><button type="button" class="btn btn-primary" data-close>Keep voting</button></div>`:""}`;
     if(!sheet.open){ back=document.activeElement; document.documentElement.classList.add("rs-lock"); sheet.showModal(); }
     sheet.querySelector("#rsTitle").focus({preventScroll:true});
     sheet.scrollTop=0;
-    try{ history.replaceState(null,"","#cart"); }catch(_){}
+    try{ history.replaceState(null,"",location.pathname+location.search+(cat?"#c="+encodeURIComponent(cat):"")); }catch(_){}
   }
-  sheet.addEventListener("click",e=>{
-    const o=e.target.closest("[data-cart-item]"), r=e.target.closest("[data-cart-remove]");
-    if(o){ const p=items.find(x=>x.id===o.dataset.cartItem); if(p&&saved(p.id)){ setColor(p,saved(p.id).variant); open(p,true); } }
-    else if(r){ const p=items.find(x=>x.id===r.dataset.cartRemove); if(p&&saved(p.id)){ const id=saved(p.id).variant; delete votes[p.id]; write(K_VOTES,votes); doneIds.delete(p.id); setDone(doneIds); send(p.id,id,0); paint(p.id); count(); try{ dflCart(); }catch(_){} openCart(); } }
-  });
   document.addEventListener("click",e=>{ if(!e.target.closest("#shopGo")) return;
-    if(e.target.closest("#shopGo").dataset.name){ openCart(); return; }
-    const p=shown().find(x=>!answered(x))||items.find(x=>!answered(x)); if(p) open(p); else openCart(); });
-  document.addEventListener("click",e=>{ const c=e.target.closest("#cartBtn"); if(c&&items.length){ e.preventDefault(); openCart(); } });
+    if(e.target.closest("#shopGo").dataset.name){ openWho(); return; }
+    const p=shown().find(x=>!answered(x))||items.find(x=>!answered(x)); if(p) open(p); else openWho(); });
 
   function fromHash(){
-    if(location.hash==="#cart"){ openCart(); return; }
     const h=decodeURIComponent(location.hash.slice(1)), m=h.match(/^(i|c)=(.+)$/); if(!m) return;
     if(m[1]==="c"){ const c=items.length&&[FAV,...new Set(items.flatMap(p=>[p.cat,p.line]).filter(Boolean))].find(x=>x.toLowerCase()===m[2].toLowerCase()); if(c){ cat=c; render(); } }
     else { const p=items.find(x=>x.id===m[2]||x.legacyId===m[2]); if(p) open(p); }
@@ -384,7 +373,6 @@
     const cats=[...(j.lines||[]).filter(c=>items.some(p=>p.line===c)),...(j.cats||[]).filter(c=>items.some(p=>p.cat===c))];   // lines first, then types
     catsEl.innerHTML=`<button type="button" class="rq-chip fav-chip" data-cat="${FAV}" aria-pressed="false" aria-label="Darty Favorites" title="Darty Favorites">${STAR}</button><button type="button" class="rq-chip" data-cat="" aria-pressed="true">All</button>`+cats.map(c=>`<button type="button" class="rq-chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
     intro.hidden=false; grid.hidden=false; grid.classList.add("vt-grid");
-    if(typeof dflUseCatalog==="function") dflUseCatalog(items);
     paintWho(); render(); count(); loadFavs(); fromHash(); flush(); hello();
   }).catch(()=>{ intro.hidden=false; intro.querySelector("p").textContent="The store did not load. Check your signal and pull down to refresh."; const w=document.querySelector(".shop-wait"); if(w) w.hidden=true; });
 })();

@@ -311,7 +311,6 @@ function buildNav(){
     <a href="index.html" class="brand" aria-label="DartyForLife home"><img src="media/brand/logo_real_h.png" alt="DartyForLife" width="430" height="40"></a>
     <div class="nav-links"><a href="index.html#upcoming">Events</a><a href="rentals.html"${current('rentals.html')}>Rentals</a></div>
     <div class="nav-right"><a class="btn btn-primary btn-sm nav-tickets" href="index.html#upcoming">Tickets</a>
-      <a class="cart-btn" id="cartBtn" href="shop.html#cart" aria-label="Cart" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span class="cart-n" id="cartN"></span></a>
       <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button></div>
   </nav></header>
   <dialog class="mobile-menu" id="mobileMenu" aria-label="Site navigation">
@@ -690,32 +689,6 @@ const header=document.getElementById("header");
 if(header) addEventListener("scroll",()=>header.classList.toggle("scrolled",scrollY>40),{passive:true});
 
 const ham=document.getElementById("hamburger"),mm=document.getElementById("mobileMenu");
-/* Cart (Aiden 2026-12-26): the bag in the header shows only when the visitor has checked
-   something in the store, and then on every page. The picks live in the browser
-   (dfl-merch-votes, written by shop-vote.js); a check is a pick, an X is not. */
-// Only picks with a current design AND color belong in the bag. Keep old records intact.
-let dflActiveMerch=null, dflLoadingMerch=false;
-function dflUseCatalog(items){
-  dflActiveMerch=new Map(items.map(p=>[p.id,new Set(p.variants.map(x=>x.id))]));
-  dflCart();
-}
-function dflCart(){
-  const b=document.getElementById("cartBtn"); if(!b) return 0;
-  let n=0; try{ const v=JSON.parse(localStorage.getItem("dfl-merch-votes"))||{}; const picks=Object.entries(v).filter(([,x])=>x&&x.v===1);
-    if(picks.length && !dflActiveMerch && !dflLoadingMerch && !document.getElementById("shopGrid")){
-      dflLoadingMerch=true;
-      fetch("shop-catalog.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
-        if(j.items?.length && !dflActiveMerch) dflUseCatalog(j.items);
-      }).catch(()=>{}).finally(()=>{ dflLoadingMerch=false; });
-    }
-    if(dflActiveMerch) n=picks.filter(([id,x])=>dflActiveMerch.get(id)?.has(x.variant)).length; }catch(_){}
-  b.hidden=!n; document.getElementById("cartN").textContent=n||"";
-  b.setAttribute("aria-label",n?`Cart, ${n} ${n===1?"pick":"picks"}`:"Cart");
-  return n;
-}
-dflCart();
-window.addEventListener("storage",e=>{ if(e.key==="dfl-merch-votes") dflCart(); });
-window.addEventListener("pageshow",dflCart);
 if(ham&&mm){
   let scrollStyle="";
   ham.addEventListener("click",()=>{
