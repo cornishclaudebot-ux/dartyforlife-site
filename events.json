@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T02:33:40.646Z",
+ "updated": "2026-12-29T03:03:49.167Z",
  "source": "https://posh.vip/api/web/v2/util/group_url/dartyforlife",
  "events": [
   {
@@ -78,7 +78,7 @@
    "desc": "AGES 18 & OVER",
    "age": 18,
    "series": "major",
-   "sold": 288,
+   "sold": 289,
    "low": 20,
    "high": 35,
    "tiers": 3,
